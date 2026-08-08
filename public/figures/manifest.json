@@ -1,0 +1,274 @@
+[
+  {
+    "name": "Abraham",
+    "slug": "abraham",
+    "file": "/figures/abraham.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Adam",
+    "slug": "adam",
+    "file": "/figures/adam.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Benjamin",
+    "slug": "benjamin",
+    "file": "/figures/benjamin.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Daniel",
+    "slug": "daniel",
+    "file": "/figures/daniel.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "David",
+    "slug": "david",
+    "file": "/figures/david.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Deborah",
+    "slug": "deborah",
+    "file": "/figures/deborah.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Elijah",
+    "slug": "elijah",
+    "file": "/figures/elijah.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Esther",
+    "slug": "esther",
+    "file": "/figures/esther.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Eve",
+    "slug": "eve",
+    "file": "/figures/eve.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Hannah",
+    "slug": "hannah",
+    "file": "/figures/hannah.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Herod the Great",
+    "slug": "herod-the-great",
+    "file": "/figures/herod-the-great.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Jacob",
+    "slug": "jacob",
+    "file": "/figures/jacob.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Job",
+    "slug": "job",
+    "file": "/figures/job.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "John the Baptist",
+    "slug": "john-the-baptist",
+    "file": "/figures/john-the-baptist.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Jonah",
+    "slug": "jonah",
+    "file": "/figures/jonah.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Jonathan",
+    "slug": "jonathan",
+    "file": "/figures/jonathan.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Joseph",
+    "slug": "joseph",
+    "file": "/figures/joseph.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Joshua",
+    "slug": "joshua",
+    "file": "/figures/joshua.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Judas Iscariot",
+    "slug": "judas-iscariot",
+    "file": "/figures/judas-iscariot.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Lazarus",
+    "slug": "lazarus",
+    "file": "/figures/lazarus.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Martha",
+    "slug": "martha",
+    "file": "/figures/martha.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Mary Magdalene",
+    "slug": "mary-magdalene",
+    "file": "/figures/mary-magdalene.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Mary",
+    "slug": "mary",
+    "file": "/figures/mary.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Miriam",
+    "slug": "miriam",
+    "file": "/figures/miriam.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Moses",
+    "slug": "moses",
+    "file": "/figures/moses.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Noah",
+    "slug": "noah",
+    "file": "/figures/noah.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Paul",
+    "slug": "paul",
+    "file": "/figures/paul.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Peter",
+    "slug": "peter",
+    "file": "/figures/peter.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Rebekah",
+    "slug": "rebekah",
+    "file": "/figures/rebekah.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Ruth",
+    "slug": "ruth",
+    "file": "/figures/ruth.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Samson",
+    "slug": "samson",
+    "file": "/figures/samson.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Samuel",
+    "slug": "samuel",
+    "file": "/figures/samuel.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Sarah",
+    "slug": "sarah",
+    "file": "/figures/sarah.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  },
+  {
+    "name": "Solomon",
+    "slug": "solomon",
+    "file": "/figures/solomon.webp",
+    "width": 768,
+    "height": 1152,
+    "transparent": true
+  }
+]

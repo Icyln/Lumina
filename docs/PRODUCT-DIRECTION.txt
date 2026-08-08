@@ -1,0 +1,492 @@
+rebuild with this plan (Recommended product direction
+Scripture Journey — A Personal Bible Reading Workspace
+
+The app should feel like a combination of:
+
+A premium Bible reader
+A personal Scripture journal
+A guided reading planner
+A visual journey through biblical people and stories
+
+The product should not feel like a church website, generic SaaS dashboard, children’s Bible game, or achievement tracker.
+
+The central daily workflow should be:
+
+Read → Reflect → Remember
+
+Every major page and feature should support one of those three actions.
+
+Recommended visual direction
+Direction 1: Editorial Scripture Journal
+
+This should form approximately 60% of the visual identity.
+
+Think of a beautifully designed printed Bible, premium journal, or historical editorial publication translated into a modern web application.
+
+Style
+Warm parchment background
+Large, confident headings
+Strong use of whitespace
+Beautiful Scripture typography
+Carefully placed illustrations
+Thin dividing lines
+Solid-colored surfaces
+Occasional full-width editorial sections
+Page layouts that do not rely entirely on cards
+Typography
+
+I would change the original “Inter only” rule.
+
+Use:
+
+Inter for navigation, buttons, labels, forms, statistics, and controls
+Literata, Source Serif 4, or Lora for Bible passages, quotations, devotional text, and figure biographies
+
+Using a serif typeface for Scripture would immediately make the reading experience feel more intentional and premium.
+
+Page treatment
+
+Instead of putting Scripture inside another ordinary card, display it like an editorial reading page:
+
+JOHN 15
+
+The Vine and the Branches
+
+1 “I am the true vine, and my Father is the gardener...”
+
+Use a centered reading column, generous line height, visible verse numbers, a slim reading toolbar, and a quiet parchment background.
+
+Direction 2: Guided Journey System
+
+This should form approximately 25% of the identity.
+
+The journey should show visible movement through Scripture without becoming a childish game.
+
+Use a visual journey path
+
+The Progress page could contain:
+
+Current reading plan
+Completed books
+Current biblical period
+Upcoming milestones
+Journey Figures connected to relevant passages
+Old Testament and New Testament progress
+A visual Bible timeline
+
+Instead of simply showing:
+
+14 chapters read
+
+Show:
+
+You are currently reading through the early ministry of Jesus
+Matthew 5 of 28 chapters completed
+
+This provides context and makes progress feel meaningful.
+
+Avoid game language
+
+Do not use:
+
+Level up
+XP
+Legendary
+Character obtained
+Claim reward
+Power
+Rarity
+
+Use:
+
+Journey milestone
+Story discovered
+Figure profile opened
+Passage completed
+Reading rhythm
+Weekly goal
+Continue the journey
+Direction 3: Personal Study Desk
+
+This should form approximately 15% of the identity.
+
+The app needs practical tools that make it useful beyond simply displaying Bible text.
+
+The Bible reader can include a collapsible study panel with:
+
+Highlights
+Notes
+Bookmarks
+Related saved verses
+Chapter summary written by the user
+Tags
+Reading history
+
+The interface should resemble a calm personal desk rather than an enterprise dashboard.
+
+YouVersion treats highlights, bookmarks, notes, and plans as core parts of making the Bible personal. Logos differentiates itself through deeper study resources, while Readwise creates value by returning saved highlights to the user for later review. These are stronger productivity patterns than simply showing streak numbers.
+
+Recommended color system
+
+The existing light olive palette is probably too soft when used everywhere. It needs stronger contrast and a more recognizable anchor color.
+
+Primary palette
+Purpose	Color
+Main background	#F3EFE6
+Reading surface	#FFFDF8
+Deep navigation	#20372E
+Primary text	#20231F
+Secondary text	#626A63
+Main action	#355C49
+Clay accent	#A85F44
+Antique gold	#B48A45
+Deep blue accent	#3D5065
+Border	#D8D1C4
+Usage
+Use deep evergreen for the sidebar and primary actions.
+Use parchment for the general application background.
+Use white or ivory for the Bible reader.
+Use clay for streaks and active reading indicators.
+Use antique gold only for meaningful milestones.
+Give each Journey Figure a distinctive supporting color.
+
+No gradients are necessary. Solid colors will feel more mature and controlled.
+
+Layout redesign
+Desktop navigation
+
+Use a persistent left sidebar:
+
+Scripture Journey
+
+Today
+Bible
+Reading Plans
+Journal
+Memory
+Journey Figures
+Progress
+
+Notifications
+Settings
+Profile
+
+The active page should use a filled solid background rather than a glowing effect.
+
+Mobile navigation
+
+Use five primary items:
+
+Today | Bible | Plans | Journal | More
+
+Do not attempt to place every feature in the mobile navigation.
+
+Redesign the dashboard completely
+
+The dashboard should not be a collection of unrelated statistics.
+
+Recommended dashboard structure
+1. Today header
+Friday, August 7
+
+Good morning, Htun
+Continue your journey through the Gospel of John.
+
+Include one clear primary button:
+
+Begin Today’s Reading
+
+2. Today’s journey
+
+A large structured section:
+
+TODAY’S JOURNEY                         2 of 3 complete
+
+✓ Read John 14
+○ Reflect on John 14:27
+○ Review three saved verses
+
+This should be the most important element on the page.
+
+3. Continue reading
+
+Show:
+
+Book and chapter
+Last verse reached
+Estimated reading time
+Plan context
+Completion percentage
+Resume button
+
+Example:
+
+JOHN
+
+Chapter 15 — The Vine and the Branches
+Approximately 6 minutes
+
+12 of 21 chapters completed
+4. Weekly rhythm
+
+Show seven days clearly, but do not make the streak the entire product.
+
+M  T  W  T  F  S  S
+●  ●  ●  ●  ○  ○  ○
+
+4 reading days this week
+Weekly goal: 5 days
+
+A weekly target feels more forgiving and productive than an aggressive uninterrupted streak.
+
+5. Reflection and review
+
+Show one recent note and several verses due for review.
+
+6. Journey Figure
+
+Do not use a small generic avatar card.
+
+Use a wide editorial feature:
+
+RUTH — LOYALTY
+
+You discovered Ruth after reading on three separate days.
+
+Explore her story →
+Ruth 1–4
+
+The illustration should occupy around half the section.
+
+7. Progress preview
+
+Show meaningful progress:
+
+Current plan percentage
+Books completed
+Chapters this month
+Minutes read
+Notes created
+Verses remembered
+Essential productivity features
+1. Reading plans
+
+This is the most important missing feature.
+
+Users should be able to select plans such as:
+
+Gospel of John in 21 Days
+Psalms in 30 Days
+New Testament in 90 Days
+The Life of Jesus
+Wisdom Books
+Women of the Bible
+Courage and Faith
+Custom Bible Reading Plan
+
+Each plan should include:
+
+Start date
+Target completion date
+Daily readings
+Current pace
+Missed-day adjustment
+Completed days
+Estimated daily time
+
+Plans are what transform a Bible reader into a repeat-use product. YouVersion prominently supports structured plans alongside daily reading and personalized study tools.
+
+2. Highlights
+
+Allow users to highlight verses using a controlled palette:
+
+Gold — Important
+Green — Promise
+Blue — Wisdom
+Clay — Encouragement
+Purple — Prayer
+Gray — Study later
+
+Do not show twelve arbitrary colors without meaning.
+
+3. Verse notes
+
+Clicking a verse should open a compact action menu:
+
+Highlight
+Add note
+Bookmark
+Copy
+Open in context
+
+Notes should support:
+
+Title
+Content
+Related verse
+Tags
+Date
+Favorite status
+4. Scripture journal
+
+Create a dedicated Journal page with:
+
+Today’s reflection
+Reading notes
+Prayer journal
+Gratitude entries
+Sermon notes
+Custom journal entry
+
+The user should be able to choose a type without using technical wording.
+
+5. Scripture memory
+
+Create a simple review system:
+
+Due for review today: 4 verses
+
+John 14:27
+Psalm 23:1
+Proverbs 3:5–6
+Romans 8:28
+
+Use review options such as:
+
+Remembered
+Almost
+Review again
+
+Readwise’s core retention approach is to resurface saved highlights during regular review rather than letting them disappear after reading. A Scripture-memory feature can apply the same useful pattern without introducing AI.
+
+6. Weekly review
+
+Every Sunday or after seven days, show:
+
+Your Week in Scripture
+
+5 reading days
+8 chapters completed
+42 minutes spent reading
+6 verses highlighted
+3 notes written
+1 Journey Figure discovered
+
+Then ask:
+
+What passage stayed with you this week?
+
+This creates reflection instead of merely presenting analytics.
+
+7. Reading goals
+
+Allow goals such as:
+
+Read five days each week
+Complete one chapter each day
+Finish a selected book
+Read for fifteen minutes
+Review three saved verses
+
+Only allow a few active goals at once.
+
+8. Focus reading mode
+
+Include:
+
+Distraction-free layout
+Adjustable text size
+Adjustable line width
+Verse-number visibility
+Reading timer
+Chapter progress
+Dark reading mode
+Exit and save session
+
+The timer should measure reading sessions automatically but remain visually quiet.
+
+9. Search and saved collection
+
+Users should be able to search:
+
+Bible verses
+Notes
+Highlights
+Bookmarks
+Journey Figures
+Reading plans
+
+Saved content should have filters and meaningful empty states.
+
+10. Personal library
+
+The Library page could organize:
+
+Highlights
+Bookmarks
+Notes
+Memorized Verses
+Completed Books
+Completed Plans
+
+This makes users feel that their account is becoming more valuable over time.) Better page personality
+
+Not every screen should use the same layout.
+
+Today
+
+Action-oriented and structured.
+
+Bible Reader
+
+Minimal, wide, typographic, and distraction-free.
+
+Plans
+
+Visual schedule with progress and calendar structure.
+
+Journal
+
+More intimate, with notebook-like spacing and entry lists.
+
+Memory
+
+Focused review interface with one verse at a time.
+
+Journey Figures
+
+Large editorial gallery with varied portrait compositions.
+
+Progress
+
+Charts, calendar, completed books, and weekly reports.
+
+Profile
+
+Personal reading story rather than a basic account card.
+
+Recommended final navigation and feature scope
+Main navigation
+Today
+Bible
+Plans
+Journal
+Memory
+Journey Figures
+Progress
+Account area
+Notifications
+Profile
+Settings
+Do not add yet
+Public community
+Followers
+Leaderboards
+Public streak competition
+Chat
+AI-generated devotionals
+Coins or experience points
+Large social feeds
+Complex church administration
+
+Those features would increase size without fixing the weak core experience. we can use PostgreSQL database without docker, rigght? if so, we'll use it. we won't use SQL Lite anymore. Use the images asset I provided for biblical figures. The app name would be Lumina.Use svg included in the image asset as the brand mark for this app. svg must be transparent background, right? If not transparent, transform it first. The codes and folder strcture must be maintainable and modular. 

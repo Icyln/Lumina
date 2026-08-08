@@ -1,0 +1,892 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                            String                      @id @default(cuid())
+  name                          String
+  email                         String                      @unique
+  passwordHash                  String
+  bio                           String?
+  favoriteVerse                 String?
+  avatarUrl                     String?
+  role                          UserRole                    @default(USER)
+  isActive                      Boolean                     @default(true)
+  communityStatus               CommunityStatus             @default(ACTIVE)
+  communitySuspendedUntil       DateTime?
+  communityGuidelinesAcceptedAt DateTime?
+  lastReadBook                  String?
+  lastReadChapter               Int?
+  lastReadVerse                 Int?
+  createdAt                     DateTime                    @default(now())
+  updatedAt                     DateTime                    @updatedAt
+  settings                      UserSettings?
+  streak                        Streak?
+  readingProgress               ReadingProgress[]
+  readingSessions               ReadingSession[]
+  notifications                 Notification[]
+  unlockedFigures               UserUnlockedFigure[]
+  highlights                    Highlight[]
+  bookmarks                     Bookmark[]
+  notes                         VerseNote[]
+  journalEntries                JournalEntry[]
+  memoryVerses                  MemoryVerse[]
+  userPlans                     UserPlan[]
+  goals                         ReadingGoal[]
+  customPlans                   ReadingPlan[]
+  profilePhoto                  ProfilePhoto?
+  savedResources                SavedResource[]
+  resourcesCreated              ChristianResource[]         @relation("ResourceCreatedBy")
+  resourcesUpdated              ChristianResource[]         @relation("ResourceUpdatedBy")
+  communityPosts                CommunityPost[]
+  communityComments             CommunityComment[]
+  communityPostReactions        CommunityPostReaction[]
+  communityCommentReactions     CommunityCommentReaction[]
+  communityFollowing            CommunityFollow[]           @relation("CommunityFollowing")
+  communityFollowers            CommunityFollow[]           @relation("CommunityFollowers")
+  communityBlocksCreated        CommunityBlock[]            @relation("CommunityBlocker")
+  communityBlocksReceived       CommunityBlock[]            @relation("CommunityBlocked")
+  communityReports              CommunityReport[]           @relation("CommunityReporter")
+  communityReportsResolved      CommunityReport[]           @relation("CommunityReportResolver")
+  communityModerationReceived   CommunityModerationAction[] @relation("CommunityModerationTarget")
+  communityModerationTaken      CommunityModerationAction[] @relation("CommunityModerationAdmin")
+  communityAppeals              CommunityAppeal[]           @relation("CommunityAppealUser")
+  communityAppealsResolved      CommunityAppeal[]           @relation("CommunityAppealResolver")
+  communityConversationsAsOne   CommunityConversation[]     @relation("CommunityConversationUserOne")
+  communityConversationsAsTwo   CommunityConversation[]     @relation("CommunityConversationUserTwo")
+  communityMessages             CommunityMessage[]
+  communityPostShares           CommunityPostShare[]
+  communityPollVotes            CommunityPollVote[]
+}
+
+model CommunityPost {
+  id                 String                      @id @default(cuid())
+  authorId           String
+  title              String?
+  content            String
+  scriptureReference String?
+  type               CommunityPostType           @default(REFLECTION)
+  visibility         CommunityVisibility         @default(PUBLIC)
+  status             CommunityContentStatus      @default(VISIBLE)
+  isPinned           Boolean                     @default(false)
+  commentsLocked     Boolean                     @default(false)
+  publishedAt        DateTime?
+  forumCategoryId    String?
+  editedAt           DateTime?
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
+  author             User                        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments           CommunityComment[]
+  reactions          CommunityPostReaction[]
+  reports            CommunityReport[]
+  moderationActions  CommunityModerationAction[]
+  media              CommunityMedia[]
+  shares             CommunityPostShare[]
+  forumCategory      CommunityForumCategory?     @relation(fields: [forumCategoryId], references: [id], onDelete: SetNull)
+  poll               CommunityPoll?
+
+  @@index([status, visibility, createdAt])
+  @@index([type, createdAt])
+  @@index([forumCategoryId, status, createdAt])
+  @@index([isPinned, publishedAt])
+  @@index([authorId, createdAt])
+}
+
+model CommunityForumCategory {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  name        String
+  description String
+  sortOrder   Int             @default(0)
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  posts       CommunityPost[]
+
+  @@index([isActive, sortOrder])
+}
+
+model CommunityPoll {
+  id        String                @id @default(cuid())
+  postId    String                @unique
+  endsAt    DateTime?
+  createdAt DateTime              @default(now())
+  post      CommunityPost         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  options   CommunityPollOption[]
+  votes     CommunityPollVote[]
+}
+
+model CommunityPollOption {
+  id        String              @id @default(cuid())
+  pollId    String
+  label     String
+  sortOrder Int                 @default(0)
+  poll      CommunityPoll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes     CommunityPollVote[]
+
+  @@index([pollId, sortOrder])
+}
+
+model CommunityPollVote {
+  id        String              @id @default(cuid())
+  pollId    String
+  optionId  String
+  userId    String
+  createdAt DateTime            @default(now())
+  poll      CommunityPoll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option    CommunityPollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pollId])
+  @@index([pollId, optionId])
+}
+
+model CommunityMedia {
+  id          String             @id @default(cuid())
+  postId      String
+  kind        CommunityMediaKind
+  storageName String             @unique
+  contentType String
+  bytes       Bytes
+  byteSize    Int
+  width       Int?
+  height      Int?
+  sortOrder   Int                @default(0)
+  createdAt   DateTime           @default(now())
+  post        CommunityPost      @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, sortOrder])
+}
+
+model CommunityComment {
+  id                String                      @id @default(cuid())
+  postId            String
+  authorId          String
+  parentId          String?
+  content           String
+  status            CommunityContentStatus      @default(VISIBLE)
+  editedAt          DateTime?
+  createdAt         DateTime                    @default(now())
+  updatedAt         DateTime                    @updatedAt
+  post              CommunityPost               @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author            User                        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent            CommunityComment?           @relation("CommunityCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies           CommunityComment[]          @relation("CommunityCommentReplies")
+  reactions         CommunityCommentReaction[]
+  reports           CommunityReport[]
+  moderationActions CommunityModerationAction[]
+
+  @@index([postId, status, createdAt])
+  @@index([parentId, status, createdAt])
+  @@index([authorId, createdAt])
+}
+
+model CommunityPostShare {
+  id        String        @id @default(cuid())
+  userId    String
+  postId    String
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@index([postId, createdAt])
+}
+
+model CommunityPostReaction {
+  id        String                @id @default(cuid())
+  userId    String
+  postId    String
+  reaction  CommunityReactionType
+  createdAt DateTime              @default(now())
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      CommunityPost         @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@index([postId, reaction])
+}
+
+model CommunityCommentReaction {
+  id        String                @id @default(cuid())
+  userId    String
+  commentId String
+  reaction  CommunityReactionType
+  createdAt DateTime              @default(now())
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment   CommunityComment      @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, commentId])
+  @@index([commentId, reaction])
+}
+
+model CommunityFollow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("CommunityFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("CommunityFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId, createdAt])
+}
+
+model CommunityBlock {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocker   User     @relation("CommunityBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("CommunityBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model CommunityReport {
+  id                String                      @id @default(cuid())
+  reporterId        String
+  postId            String?
+  commentId         String?
+  messageId         String?
+  reason            CommunityReportReason
+  details           String?
+  automated         Boolean                     @default(false)
+  status            CommunityReportStatus       @default(OPEN)
+  resolutionNote    String?
+  resolvedById      String?
+  resolvedAt        DateTime?
+  createdAt         DateTime                    @default(now())
+  reporter          User                        @relation("CommunityReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  post              CommunityPost?              @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment           CommunityComment?           @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  message           CommunityMessage?           @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  resolvedBy        User?                       @relation("CommunityReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  moderationActions CommunityModerationAction[]
+
+  @@index([status, createdAt])
+  @@index([reporterId, createdAt])
+  @@index([postId])
+  @@index([commentId])
+  @@index([messageId])
+}
+
+model CommunityModerationAction {
+  id           String                        @id @default(cuid())
+  adminId      String
+  targetUserId String
+  postId       String?
+  commentId    String?
+  messageId    String?
+  reportId     String?
+  action       CommunityModerationActionType
+  reason       String
+  durationDays Int?
+  createdAt    DateTime                      @default(now())
+  admin        User                          @relation("CommunityModerationAdmin", fields: [adminId], references: [id], onDelete: Restrict)
+  targetUser   User                          @relation("CommunityModerationTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+  post         CommunityPost?                @relation(fields: [postId], references: [id], onDelete: SetNull)
+  comment      CommunityComment?             @relation(fields: [commentId], references: [id], onDelete: SetNull)
+  message      CommunityMessage?             @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  report       CommunityReport?              @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  appeals      CommunityAppeal[]
+
+  @@index([targetUserId, createdAt])
+  @@index([adminId, createdAt])
+}
+
+model CommunityConversation {
+  id            String             @id @default(cuid())
+  userOneId     String
+  userTwoId     String
+  lastMessageAt DateTime           @default(now())
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  userOne       User               @relation("CommunityConversationUserOne", fields: [userOneId], references: [id], onDelete: Cascade)
+  userTwo       User               @relation("CommunityConversationUserTwo", fields: [userTwoId], references: [id], onDelete: Cascade)
+  messages      CommunityMessage[]
+
+  @@unique([userOneId, userTwoId])
+  @@index([userOneId, lastMessageAt])
+  @@index([userTwoId, lastMessageAt])
+}
+
+model CommunityMessage {
+  id                String                      @id @default(cuid())
+  conversationId    String
+  senderId          String
+  content           String
+  status            CommunityContentStatus      @default(VISIBLE)
+  readAt            DateTime?
+  createdAt         DateTime                    @default(now())
+  conversation      CommunityConversation       @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender            User                        @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  reports           CommunityReport[]
+  moderationActions CommunityModerationAction[]
+
+  @@index([conversationId, createdAt])
+  @@index([senderId, createdAt])
+}
+
+model CommunityAppeal {
+  id             String                     @id @default(cuid())
+  userId         String
+  actionId       String?
+  message        String
+  status         CommunityAppealStatus      @default(OPEN)
+  resolutionNote String?
+  resolvedById   String?
+  resolvedAt     DateTime?
+  createdAt      DateTime                   @default(now())
+  user           User                       @relation("CommunityAppealUser", fields: [userId], references: [id], onDelete: Cascade)
+  action         CommunityModerationAction? @relation(fields: [actionId], references: [id], onDelete: SetNull)
+  resolvedBy     User?                      @relation("CommunityAppealResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model ProfilePhoto {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  storageName String   @unique
+  bytes       Bytes
+  contentType String
+  byteSize    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ChristianResource {
+  id               String             @id @default(cuid())
+  slug             String             @unique
+  title            String
+  creator          String
+  type             ResourceType
+  source           ResourceSource     @default(OTHER)
+  description      String
+  topic            String
+  difficulty       ResourceDifficulty @default(ALL_LEVELS)
+  externalUrl      String
+  sourcePageUrl    String?
+  thumbnailUrl     String?
+  seriesTitle      String?
+  sequenceNumber   Int?
+  durationMinutes  Int?
+  readingMinutes   Int?
+  pageCount        Int?
+  coverImage       Bytes?
+  coverContentType String?
+  coverByteSize    Int?
+  featured         Boolean            @default(false)
+  sortOrder        Int                @default(0)
+  status           ResourceStatus     @default(DRAFT)
+  copyrightStatus  CopyrightStatus
+  copyrightNote    String?
+  publishedAt      DateTime?
+  createdById      String
+  updatedById      String
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  createdBy        User               @relation("ResourceCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy        User               @relation("ResourceUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+  savedBy          SavedResource[]
+
+  @@index([status, featured, sortOrder])
+  @@index([type, topic])
+  @@index([source, type])
+  @@index([seriesTitle, sequenceNumber])
+  @@index([updatedAt])
+}
+
+model SavedResource {
+  id           String            @id @default(cuid())
+  userId       String
+  resourceId   String
+  savedAt      DateTime          @default(now())
+  lastOpenedAt DateTime?
+  completedAt  DateTime?
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resource     ChristianResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, resourceId])
+  @@index([userId, savedAt])
+}
+
+model UserSettings {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  dailyVerseNotices Boolean   @default(true)
+  readingReminders  Boolean   @default(true)
+  figureNotices     Boolean   @default(true)
+  milestoneNotices  Boolean   @default(true)
+  weeklyReview      Boolean   @default(true)
+  theme             Theme     @default(DARK)
+  fontSize          Int       @default(19)
+  lineWidth         LineWidth @default(COMFORTABLE)
+  showVerseNumbers  Boolean   @default(true)
+  weeklyReadingGoal Int       @default(5)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Streak {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  current          Int       @default(0)
+  longest          Int       @default(0)
+  totalReadingDays Int       @default(0)
+  lastReadAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ReadingProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  book        String
+  chapter     Int
+  completedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, book, chapter])
+  @@index([userId, completedAt])
+}
+
+model ReadingSession {
+  id              String    @id @default(cuid())
+  userId          String
+  book            String
+  chapter         Int
+  lastVerse       Int?
+  startedAt       DateTime  @default(now())
+  endedAt         DateTime?
+  durationSeconds Int       @default(0)
+  completed       Boolean   @default(false)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+}
+
+model Highlight {
+  id        String         @id @default(cuid())
+  userId    String
+  book      String
+  chapter   Int
+  verse     Int
+  text      String
+  color     HighlightColor
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, book, chapter, verse])
+  @@index([userId, createdAt])
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  book      String
+  chapter   Int
+  verse     Int
+  text      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, book, chapter, verse])
+  @@index([userId, createdAt])
+}
+
+model VerseNote {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  content   String
+  book      String
+  chapter   Int
+  verse     Int?
+  tags      String[] @default([])
+  favorite  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model JournalEntry {
+  id                 String           @id @default(cuid())
+  userId             String
+  type               JournalEntryType
+  title              String
+  content            String
+  scriptureReference String?
+  favorite           Boolean          @default(false)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model MemoryVerse {
+  id                String       @id @default(cuid())
+  userId            String
+  reference         String
+  text              String
+  book              String
+  chapter           Int
+  verse             Int
+  status            MemoryStatus @default(LEARNING)
+  nextReviewAt      DateTime     @default(now())
+  intervalDays      Int          @default(1)
+  successfulReviews Int          @default(0)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, book, chapter, verse])
+  @@index([userId, nextReviewAt])
+}
+
+model ReadingPlan {
+  id               String           @id @default(cuid())
+  slug             String           @unique
+  title            String
+  description      String
+  durationDays     Int
+  estimatedMinutes Int
+  category         String
+  coverFigureSlug  String?
+  isCustom         Boolean          @default(false)
+  ownerId          String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  days             ReadingPlanDay[]
+  userPlans        UserPlan[]
+  owner            User?            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+}
+
+model ReadingPlanDay {
+  id               String        @id @default(cuid())
+  planId           String
+  dayNumber        Int
+  title            String
+  book             String
+  chapterStart     Int
+  chapterEnd       Int
+  reflectionPrompt String?
+  plan             ReadingPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  userPlanDays     UserPlanDay[]
+
+  @@unique([planId, dayNumber])
+}
+
+model UserPlan {
+  id            String        @id @default(cuid())
+  userId        String
+  planId        String
+  startDate     DateTime      @default(now())
+  targetDate    DateTime
+  status        PlanStatus    @default(ACTIVE)
+  currentDay    Int           @default(1)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan          ReadingPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  completedDays UserPlanDay[]
+
+  @@unique([userId, planId])
+  @@index([userId, status])
+}
+
+model UserPlanDay {
+  id          String         @id @default(cuid())
+  userPlanId  String
+  planDayId   String
+  completedAt DateTime?
+  reflectedAt DateTime?
+  userPlan    UserPlan       @relation(fields: [userPlanId], references: [id], onDelete: Cascade)
+  planDay     ReadingPlanDay @relation(fields: [planDayId], references: [id], onDelete: Cascade)
+
+  @@unique([userPlanId, planDayId])
+}
+
+model ReadingGoal {
+  id        String   @id @default(cuid())
+  userId    String
+  type      GoalType
+  label     String
+  target    Int
+  current   Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, active])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model BiblicalFigure {
+  id                String               @id @default(cuid())
+  name              String               @unique
+  slug              String               @unique
+  description       String
+  relatedPassage    String
+  characterQuality  String
+  imagePath         String
+  accentColor       String
+  unlockType        UnlockType
+  unlockRequirement Int
+  unlockLabel       String
+  displayOrder      Int                  @unique
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  unlockedBy        UserUnlockedFigure[]
+}
+
+model UserUnlockedFigure {
+  id          String         @id @default(cuid())
+  userId      String
+  figureId    String
+  unlockedAt  DateTime       @default(now())
+  isDisplayed Boolean        @default(false)
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  figure      BiblicalFigure @relation(fields: [figureId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, figureId])
+  @@index([userId, isDisplayed])
+}
+
+model BibleChapter {
+  id          String   @id @default(cuid())
+  translation String   @default("WEB")
+  book        String
+  chapter     Int
+  verses      Json
+  source      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([translation, book, chapter])
+}
+
+enum Theme {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ResourceType {
+  VIDEO
+  BOOK
+  PODCAST
+  SERMON
+  COURSE
+  ARTICLE
+  STUDY_GUIDE
+}
+
+enum ResourceSource {
+  BIBLEPROJECT
+  GLORY_TO_GOD
+  OTHER
+}
+
+enum ResourceDifficulty {
+  ALL_LEVELS
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ResourceStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CopyrightStatus {
+  OWNED_OR_LICENSED
+  PUBLIC_DOMAIN
+  EXTERNAL_LINK_ONLY
+}
+
+enum LineWidth {
+  NARROW
+  COMFORTABLE
+  WIDE
+}
+
+enum HighlightColor {
+  GOLD
+  GREEN
+  BLUE
+  CLAY
+  PURPLE
+  GRAY
+}
+
+enum JournalEntryType {
+  REFLECTION
+  READING_NOTE
+  PRAYER
+  GRATITUDE
+  SERMON
+  CUSTOM
+}
+
+enum MemoryStatus {
+  LEARNING
+  REVIEWING
+  REMEMBERED
+}
+
+enum PlanStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum GoalType {
+  READING_DAYS
+  CHAPTERS
+  BOOK
+  MINUTES
+  MEMORY_REVIEWS
+}
+
+enum NotificationType {
+  DAILY_VERSE
+  READING_REMINDER
+  FIGURE_OPENED
+  READING_MILESTONE
+  WEEKLY_REVIEW
+  PLAN_UPDATE
+  WELCOME
+  COMMUNITY_COMMENT
+  COMMUNITY_REACTION
+  COMMUNITY_FOLLOW
+  COMMUNITY_MODERATION
+  COMMUNITY_MESSAGE
+  COMMUNITY_SHARE
+  COMMUNITY_ANNOUNCEMENT
+}
+
+enum CommunityStatus {
+  ACTIVE
+  WARNED
+  SUSPENDED
+  BANNED
+}
+
+enum CommunityContentStatus {
+  VISIBLE
+  UNDER_REVIEW
+  HIDDEN
+  REMOVED
+}
+
+enum CommunityReactionType {
+  HELPFUL
+  AMEN
+  THOUGHTFUL
+  HEART
+}
+
+enum CommunityPostType {
+  REFLECTION
+  PRAYER
+  DISCUSSION
+  ANNOUNCEMENT
+  NOTICE
+  INSIGHT
+  POLL
+}
+
+enum CommunityVisibility {
+  PUBLIC
+  FOLLOWERS
+  PRIVATE
+}
+
+enum CommunityMediaKind {
+  IMAGE
+  VIDEO
+}
+
+enum CommunityReportReason {
+  HARASSMENT
+  HATE_OR_ABUSE
+  SPAM
+  MISINFORMATION
+  PERSONAL_INFORMATION
+  OFF_TOPIC
+  OTHER
+}
+
+enum CommunityReportStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+enum CommunityModerationActionType {
+  HIDE_CONTENT
+  REMOVE_CONTENT
+  RESTORE_CONTENT
+  WARN_USER
+  SUSPEND_USER
+  BAN_USER
+  RESTORE_USER
+}
+
+enum CommunityAppealStatus {
+  OPEN
+  APPROVED
+  DENIED
+}
+
+enum UnlockType {
+  TOTAL_READING_DAYS
+  CHAPTERS_COMPLETED
+  READING_DAYS_IN_WEEK
+  READING_SESSIONS
+  BOOKS_COMPLETED
+  BOOKS_EXPLORED
+  RETURN_AFTER_BREAK
+  PLAN_DAYS_COMPLETED
+  NOTES_CREATED
+  VERSES_REMEMBERED
+}

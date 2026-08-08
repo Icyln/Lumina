@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Lumina</title>
+  <desc id="desc">An open book beneath a rising light.</desc>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="64" cy="28" r="10" fill="#D5A73D" stroke="#D5A73D"/>
+    <path d="M64 7v7M41 17l6 5M87 17l-6 5" stroke="#D5A73D" stroke-width="5"/>
+    <path d="M20 63c17-12 31-12 44 1 13-13 27-13 44-1v37c-17-10-31-10-44 2-13-12-27-12-44-2V63Z" fill="#FFFFFF" stroke="#26734D" stroke-width="6"/>
+    <path d="M64 64v38M28 73c14-7 25-6 36 3M100 73c-14-7-25-6-36 3" stroke="#DEDCD5" stroke-width="4"/>
+  </g>
+</svg>

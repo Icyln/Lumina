@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 150" role="img" aria-labelledby="title desc">
+  <title id="title">Lumina</title>
+  <desc id="desc">Lumina Scripture Journey logo with an open book and rising light.</desc>
+  <g transform="translate(12 10)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="55" cy="29" r="9" fill="#D5A73D" stroke="#D5A73D"/>
+    <path d="M55 7v7M34 17l6 5M76 17l-6 5" stroke="#D5A73D" stroke-width="4"/>
+    <path d="M14 62c16-11 29-11 41 1 12-12 25-12 41-1v35c-16-9-29-9-41 2-12-11-25-11-41-2V62Z" fill="#FFFFFF" stroke="#26734D" stroke-width="5"/>
+    <path d="M55 63v36M22 71c13-6 23-5 33 3M88 71c-13-6-23-5-33 3" stroke="#DEDCD5" stroke-width="3"/>
+  </g>
+  <text x="128" y="72" font-family="Inter, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="5" fill="#26734D">LUMINA</text>
+  <text x="131" y="103" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="4" fill="#536159">SCRIPTURE JOURNEY</text>
+</svg>
