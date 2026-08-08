@@ -51,7 +51,7 @@ export function AppShell({ children, userName, userAvatarUrl, unread }: { childr
       </nav>
       <div className="border-t border-line p-3">
         <div className="mb-2 flex items-center gap-3 rounded-xl bg-parchment px-3 py-3">
-          <UserAvatar name={userName} avatarUrl={userAvatarUrl}/><div className="min-w-0"><p className="text-xs text-subtle">Signed in as</p><p className="mt-1 truncate text-sm font-semibold text-ink">{userName}</p></div>
+          <UserAvatar name={userName} avatarUrl={userAvatarUrl ? "/api/profile/photo" : null}/><div className="min-w-0"><p className="text-xs text-subtle">Signed in as</p><p className="mt-1 truncate text-sm font-semibold text-ink">{userName}</p></div>
         </div>
         <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted transition hover:bg-parchment hover:text-ink">
           <LogOut size={18} /> Sign out

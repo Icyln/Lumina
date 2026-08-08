@@ -19,6 +19,9 @@ export async function currentActor() {
       communityStatus: true,
       communitySuspendedUntil: true,
       communityGuidelinesAcceptedAt: true,
+      contributorStatus: true,
+      contributorRequestedAt: true,
+      contributorReviewedAt: true,
       updatedAt: true,
       lastReadBook: true,
       lastReadChapter: true,
@@ -45,7 +48,7 @@ export async function requireUser() {
 export async function apiUser() {
   const session = await readSession();
   if (!session) return null;
-  return prisma.user.findFirst({ where: { id: session.userId, isActive: true, role: "USER" }, select: { id: true, email: true, name: true, role: true, avatarUrl: true, communityStatus: true, communitySuspendedUntil: true, communityGuidelinesAcceptedAt: true } });
+  return prisma.user.findFirst({ where: { id: session.userId, isActive: true, role: "USER" }, select: { id: true, email: true, name: true, role: true, avatarUrl: true, communityStatus: true, communitySuspendedUntil: true, communityGuidelinesAcceptedAt: true, contributorStatus: true } });
 }
 
 export async function requireAdmin() {

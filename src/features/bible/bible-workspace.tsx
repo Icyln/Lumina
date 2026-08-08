@@ -17,6 +17,7 @@ import {
   PanelRightOpen,
   Plus,
   Save,
+  Share2,
   X,
 } from "lucide-react";
 import { bibleBooks, chapterCountByBook, nextChapter, previousChapter } from "@/config/bible";
@@ -35,7 +36,7 @@ const palette = [
   ["GOLD", "Important"], ["GREEN", "Promise"], ["BLUE", "Wisdom"], ["CLAY", "Encouragement"], ["PURPLE", "Prayer"], ["GRAY", "Study later"],
 ] as const;
 
-export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialFontSize, lineWidth: initialLineWidth, showVerseNumbers }: { initialBook: string; initialChapter: number; fontSize: number; lineWidth: "NARROW" | "COMFORTABLE" | "WIDE"; showVerseNumbers: boolean }) {
+export function BibleWorkspace({ initialBook, initialChapter, initialVerse, fontSize: initialFontSize, lineWidth: initialLineWidth, showVerseNumbers }: { initialBook: string; initialChapter: number; initialVerse?: number; fontSize: number; lineWidth: "NARROW" | "COMFORTABLE" | "WIDE"; showVerseNumbers: boolean }) {
   const router = useRouter();
   const [book, setBook] = useState(initialBook);
   const [chapter, setChapter] = useState(initialChapter);
@@ -58,6 +59,11 @@ export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialF
   const [noteContent, setNoteContent] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [online, setOnline] = useState(true);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
+  const [shareVisibility, setShareVisibility] = useState<"PUBLIC" | "FOLLOWERS">("PUBLIC");
+  const [shareBusy, setShareBusy] = useState(false);
+  const initialVerseApplied = useRef(false);
   const sessionStart = useRef(Date.now());
   const articleRef = useRef<HTMLElement>(null);
 
@@ -116,6 +122,15 @@ export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialF
   }, [book, chapter, versionId, versionsReady, load]);
 
   useEffect(() => {
+    if (initialVerseApplied.current || !initialVerse || !data || book !== initialBook || chapter !== initialChapter) return;
+    const target = data.verses.find((verse) => verse.verse === initialVerse);
+    initialVerseApplied.current = true;
+    if (!target) return;
+    setSelected(target);
+    window.requestAnimationFrame(() => document.getElementById(`verse-${initialVerse}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  }, [book, chapter, data, initialBook, initialChapter, initialVerse]);
+
+  useEffect(() => {
     if (!data?.fumsToken) return;
     const deviceId = window.localStorage.getItem("lumina-fums-device") || crypto.randomUUID();
     window.localStorage.setItem("lumina-fums-device", deviceId);
@@ -135,6 +150,7 @@ export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialF
     if (!data || loading) return;
     const key = `lumina-reader-position:${versionId}:${book}:${chapter}`;
     const frame = window.requestAnimationFrame(() => {
+      if (initialVerse && book === initialBook && chapter === initialChapter) return;
       const saved = Number(window.localStorage.getItem(key));
       if (Number.isFinite(saved) && saved > 0) window.scrollTo({ top: saved });
     });
@@ -142,7 +158,7 @@ export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialF
     const save = () => { window.clearTimeout(timer); timer = window.setTimeout(() => window.localStorage.setItem(key, String(window.scrollY)), 200); };
     window.addEventListener("scroll", save, { passive: true });
     return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); window.localStorage.setItem(key, String(window.scrollY)); window.removeEventListener("scroll", save); };
-  }, [book, chapter, data, loading, versionId]);
+  }, [book, chapter, data, loading, versionId, initialVerse, initialBook, initialChapter]);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -215,6 +231,39 @@ export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialF
     if (response.ok) setStatus((current) => ({ ...current, memory: [...current.memory, item] }));
   }
 
+  async function saveVerseToJournal() {
+    if (!selected) return;
+    setSaving(true); setMessage("");
+    try {
+      const reference = `${book} ${chapter}:${selected.verse}`;
+      const response = await fetch("/api/journal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "READING_NOTE", title: `Reflection on ${reference}`, content: `“${selected.text}”\n\nReflection:`, scriptureReference: reference, favorite: false }) });
+      const json = await response.json().catch(() => ({}));
+      setMessage(response.ok ? "Verse added to your journal." : json.message || "Could not add this verse to your journal.");
+    } finally { setSaving(false); }
+  }
+
+  async function shareSelectedVerse() {
+    if (!selected) return;
+    setShareBusy(true); setMessage("");
+    try {
+      const webResponse = await fetch(`/api/bible?book=${encodeURIComponent(book)}&chapter=${chapter}&version=web`);
+      const webJson = await webResponse.json().catch(() => ({}));
+      const shareableText = webResponse.ok ? String(webJson.verses?.find((item: { verse: number; text: string }) => item.verse === selected.verse)?.text || "").trim() : "";
+      if (!shareableText) throw new Error("Lumina could not load the shareable WEB verse text. Please try again.");
+      const form = new FormData();
+      form.set("content", shareMessage.trim());
+      form.set("scriptureReference", `${book} ${chapter}:${selected.verse}`);
+      form.set("scriptureText", shareableText);
+      form.set("type", "REFLECTION");
+      form.set("visibility", shareVisibility);
+      const response = await fetch("/api/community/posts", { method: "POST", body: form });
+      const json = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(json.message || "Could not share this verse.");
+      setShareOpen(false); setShareMessage("");
+      setMessage(json.underReview ? "Verse shared and queued for a quick safety review." : "Verse shared to Community.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not share this verse."); } finally { setShareBusy(false); }
+  }
+
   async function saveNote() {
     if (!selected || !noteTitle.trim() || !noteContent.trim()) return;
     const response = await fetch("/api/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: noteTitle, content: noteContent, book, chapter, verse: selected.verse, tags: [], favorite: false }) });
@@ -250,7 +299,7 @@ export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialF
           <header className="border-b border-line px-6 py-8 text-center sm:px-10">
             <p className="eyebrow">{data?.translation_name || currentVersion?.name || "Bible reader"}</p>
             <h1 className="mt-3 font-scripture text-4xl font-semibold sm:text-5xl">{book} {chapter}</h1>
-            <p className="mt-2 text-sm text-muted">Select a verse to highlight, save, note, copy, or remember it.</p>
+            <p className="mt-2 text-sm text-muted">Select a verse to highlight, journal, remember, copy, or share it.</p>
             {currentVersion?.audioBibleId ? <PersistentAudioPlayer audioBibleId={currentVersion.audioBibleId} book={book} chapter={chapter}/> : <p className="mt-4 text-xs text-muted">Audio is not available for this translation.</p>}
           </header>
           <div className={cn("mx-auto px-5 py-9 sm:px-10 sm:py-12", lineWidth === "NARROW" ? "reader-narrow" : lineWidth === "WIDE" ? "reader-wide" : "reader-comfortable")} style={{ "--reader-font-size": `${fontSize}px` } as React.CSSProperties}>
@@ -260,7 +309,7 @@ export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialF
                   const currentHighlight = statusMap.highlights.get(verse.verse);
                   const active = selected?.verse === verse.verse;
                   return (
-                    <button key={verse.verse} onClick={() => setSelected(verse)} className={cn("block w-full rounded-lg px-3 py-2 text-left transition", active ? "outline outline-2 outline-brand" : "hover:bg-parchment", currentHighlight && `highlight-${currentHighlight.color}`)}>
+                    <button id={`verse-${verse.verse}`} key={verse.verse} onClick={() => setSelected(verse)} className={cn("block w-full rounded-lg px-3 py-2 text-left transition", active ? "outline outline-2 outline-brand" : "hover:bg-parchment", currentHighlight && `highlight-${currentHighlight.color}`)}>
                       {showVerseNumbers ? <sup className="mr-2 font-sans text-xs font-bold text-brand">{verse.verse}</sup> : null}{verse.text}
                     </button>
                   );
@@ -278,7 +327,7 @@ export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialF
           <aside className="space-y-5 xl:sticky xl:top-24 xl:self-start">
             <section className="card p-5">
               <p className="eyebrow">Selected verse</p>
-              {selected ? <><h2 className="mt-2 font-scripture text-2xl font-semibold">{book} {chapter}:{selected.verse}</h2><p className="mt-3 font-scripture text-base leading-7">“{selected.text}”</p><div className="mt-5 grid grid-cols-3 gap-2"><button className="btn-quiet border border-line" onClick={toggleBookmark}><Bookmark size={17} fill={statusMap.bookmarks.has(selected.verse) ? "currentColor" : "none"}/> Save</button><button className="btn-quiet border border-line" onClick={() => navigator.clipboard.writeText(`${selected.text} — ${book} ${chapter}:${selected.verse}`)}><Clipboard size={17}/> Copy</button><button className="btn-quiet border border-line" onClick={addToMemory}><Check size={17}/> Remember</button></div><div className="mt-5 border-t border-line pt-5"><p className="text-xs font-bold uppercase tracking-wide text-muted">Highlight meaning</p><div className="mt-3 grid grid-cols-2 gap-2">{palette.map(([color,label]) => <button key={color} onClick={() => highlight(color)} className={cn("rounded-lg border border-line px-3 py-2 text-left text-xs font-semibold", `highlight-${color}`)}>{label}</button>)}</div>{statusMap.highlights.has(selected.verse) ? <button onClick={removeHighlight} className="mt-3 text-xs font-semibold text-danger">Remove highlight</button> : null}</div></> : <p className="mt-3 text-sm leading-6 text-muted">Choose any verse in the reading column to open its tools.</p>}
+              {selected ? <><h2 className="mt-2 font-scripture text-2xl font-semibold">{book} {chapter}:{selected.verse}</h2><p className="mt-3 font-scripture text-base leading-7">“{selected.text}”</p><div className="mt-5 grid grid-cols-2 gap-2"><button className="btn-quiet border border-line" onClick={toggleBookmark}><Bookmark size={17} fill={statusMap.bookmarks.has(selected.verse) ? "currentColor" : "none"}/> Save</button><button className="btn-quiet border border-line" onClick={() => void saveVerseToJournal()} disabled={saving}><NotebookPen size={17}/> Journal</button><button className="btn-quiet border border-line" onClick={addToMemory} disabled={statusMap.memory.has(selected.verse)}><Check size={17}/> {statusMap.memory.has(selected.verse) ? "In Memory" : "Memory"}</button><button className="btn-quiet border border-line" onClick={() => setShareOpen(true)}><Share2 size={17}/> Share</button><button className="btn-quiet col-span-2 border border-line" onClick={() => navigator.clipboard.writeText(`${selected.text} — ${book} ${chapter}:${selected.verse}`)}><Clipboard size={17}/> Copy verse</button></div><div className="mt-5 border-t border-line pt-5"><p className="text-xs font-bold uppercase tracking-wide text-muted">Highlight meaning</p><div className="mt-3 grid grid-cols-2 gap-2">{palette.map(([color,label]) => <button key={color} onClick={() => highlight(color)} className={cn("rounded-lg border border-line px-3 py-2 text-left text-xs font-semibold", `highlight-${color}`)}>{label}</button>)}</div>{statusMap.highlights.has(selected.verse) ? <button onClick={removeHighlight} className="mt-3 text-xs font-semibold text-danger">Remove highlight</button> : null}</div></> : <p className="mt-3 text-sm leading-6 text-muted">Choose any verse in the reading column to open its tools.</p>}
             </section>
             <AskLumina book={book} chapter={chapter} selectedVerse={selected?.verse}/>
             <section className="card p-5"><p className="eyebrow">Add a note</p>{selected ? <div className="mt-4 space-y-3"><input className="field" value={noteTitle} onChange={(event) => setNoteTitle(event.target.value)} placeholder="Note title"/><textarea className="field min-h-28 resize-y" value={noteContent} onChange={(event) => setNoteContent(event.target.value)} placeholder="What stands out to you?"/><button className="btn-primary w-full" onClick={saveNote}><Save size={17}/> Save note</button></div> : <p className="mt-3 text-sm text-muted">Select a verse before writing a note.</p>}</section>
@@ -288,6 +337,8 @@ export function BibleWorkspace({ initialBook, initialChapter, fontSize: initialF
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-3"><button className="btn-secondary" disabled={!previous} onClick={() => previous && void navigate(previous.book, previous.chapter)}><ArrowLeft size={18}/> Previous</button><button className="btn-primary" disabled={!next} onClick={() => next && void navigate(next.book, next.chapter)}>Next chapter <ArrowRight size={18}/></button></div>
+
+      {shareOpen && selected ? <div className="fixed inset-0 z-[80] grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Share verse to Community"><div className="card w-full max-w-xl p-6"><div className="flex items-center justify-between gap-4"><div><p className="eyebrow">Share from Reading</p><h2 className="mt-2 text-2xl font-semibold">{book} {chapter}:{selected.verse}</h2></div><button className="btn-quiet !px-2" onClick={() => setShareOpen(false)} aria-label="Close"><X size={18}/></button></div><blockquote className="mt-5 rounded-xl border border-brand/25 bg-brandSoft p-4 font-scripture text-base leading-7">“{selected.text}”</blockquote><p className="mt-2 text-xs text-muted">The Community Scripture card uses Lumina&apos;s WEB text for sharing.</p><label className="mt-5 block"><span className="label">Add your thoughts <span className="font-normal text-muted">(optional)</span></span><textarea className="field min-h-28" maxLength={2000} value={shareMessage} onChange={(event) => setShareMessage(event.target.value)} placeholder="What did this verse remind you of?"/></label><label className="mt-4 block"><span className="label">Who can see it?</span><select className="field" value={shareVisibility} onChange={(event) => setShareVisibility(event.target.value as "PUBLIC" | "FOLLOWERS")}><option value="PUBLIC">Public</option><option value="FOLLOWERS">Followers</option></select></label><div className="mt-5 flex flex-wrap gap-3"><button className="btn-primary" disabled={shareBusy} onClick={() => void shareSelectedVerse()}>{shareBusy ? <LoaderCircle className="animate-spin" size={17}/> : <Share2 size={17}/>}Share to Community</button><button className="btn-secondary" onClick={() => setShareOpen(false)}>Cancel</button></div></div></div> : null}
     </div>
   );
 }
