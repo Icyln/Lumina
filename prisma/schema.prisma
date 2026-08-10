@@ -20,6 +20,9 @@ model User {
   communityStatus               CommunityStatus             @default(ACTIVE)
   communitySuspendedUntil       DateTime?
   communityGuidelinesAcceptedAt DateTime?
+  contributorStatus             ContributorStatus           @default(NOT_REQUESTED)
+  contributorRequestedAt        DateTime?
+  contributorReviewedAt         DateTime?
   lastReadBook                  String?
   lastReadChapter               Int?
   lastReadVerse                 Int?
@@ -61,6 +64,7 @@ model User {
   communityConversationsAsTwo   CommunityConversation[]     @relation("CommunityConversationUserTwo")
   communityMessages             CommunityMessage[]
   communityPostShares           CommunityPostShare[]
+  savedCommunityPosts           CommunityPostSave[]
   communityPollVotes            CommunityPollVote[]
 }
 
@@ -70,6 +74,7 @@ model CommunityPost {
   title              String?
   content            String
   scriptureReference String?
+  scriptureText      String?
   type               CommunityPostType           @default(REFLECTION)
   visibility         CommunityVisibility         @default(PUBLIC)
   status             CommunityContentStatus      @default(VISIBLE)
@@ -87,6 +92,7 @@ model CommunityPost {
   moderationActions  CommunityModerationAction[]
   media              CommunityMedia[]
   shares             CommunityPostShare[]
+  savedBy            CommunityPostSave[]
   forumCategory      CommunityForumCategory?     @relation(fields: [forumCategoryId], references: [id], onDelete: SetNull)
   poll               CommunityPoll?
 
@@ -190,12 +196,28 @@ model CommunityPostShare {
   id        String        @id @default(cuid())
   userId    String
   postId    String
+  message   String?
   createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
   user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@unique([userId, postId])
   @@index([postId, createdAt])
+}
+
+
+model CommunityPostSave {
+  id        String        @id @default(cuid())
+  userId    String
+  postId    String
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@index([userId, createdAt])
+  @@index([postId])
 }
 
 model CommunityPostReaction {
@@ -427,6 +449,7 @@ model UserSettings {
   figureNotices     Boolean   @default(true)
   milestoneNotices  Boolean   @default(true)
   weeklyReview      Boolean   @default(true)
+  showCurrentlyReading Boolean @default(false)
   theme             Theme     @default(DARK)
   fontSize          Int       @default(19)
   lineWidth         LineWidth @default(COMFORTABLE)
@@ -705,6 +728,13 @@ enum Theme {
 enum UserRole {
   USER
   ADMIN
+}
+
+enum ContributorStatus {
+  NOT_REQUESTED
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 enum ResourceType {

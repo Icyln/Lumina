@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenText, Bookmark, Headphones, ListVideo, Newspaper, PlayCircle, Search } from "lucide-react";
+import { ArrowRight, BookOpenText, Bookmark, HandHelping, Headphones, ListVideo, Newspaper, PlayCircle, Search } from "lucide-react";
 import { ResourceCard } from "@/components/resources/resource-card";
 import { ResourceCover } from "@/components/resources/resource-cover";
 import { requireUser } from "@/lib/auth";
@@ -48,7 +48,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: Pro
   return <div className="space-y-8">
     <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div><p className="eyebrow">Admin-curated learning</p><h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">Discover</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Follow thoughtful learning paths from trusted official sources. Lumina organizes the journey and tracks your progress without copying third-party media.</p></div>
-      <Link href="?saved=1" className="btn-secondary"><Bookmark size={17}/>Saved resources</Link>
+      <div className="flex flex-wrap gap-2"><Link href="/contribute" className="btn-secondary"><HandHelping size={17}/>Contribute</Link><Link href="?saved=1" className="btn-secondary"><Bookmark size={17}/>Saved resources</Link></div>
     </header>
 
     <form className="card grid gap-2.5 p-3 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_145px_150px_170px_150px_auto]" action="/discover">
