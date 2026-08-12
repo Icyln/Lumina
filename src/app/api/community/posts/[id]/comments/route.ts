@@ -1,3 +1,4 @@
+import { demoWriteGuard } from "@/lib/demo-mode";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
@@ -7,9 +8,9 @@ import { rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({ content: z.string().trim().min(2).max(1000), parentId: z.string().trim().min(1).optional() });
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser(); if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked; if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const access = communityWriteAccess(user); if (!access.allowed) return NextResponse.json({ message: access.message }, { status: access.status });
-  if (!rateLimit(`community:comment:${user.id}`, 15, 10 * 60_000).allowed) return NextResponse.json({ message: "Please pause before adding another comment." }, { status: 429 });
+  if (!(await rateLimit(`community:comment:${user.id}`, 15, 10 * 60_000)).allowed) return NextResponse.json({ message: "Please pause before adding another comment." }, { status: 429 });
   const parsed = schema.safeParse(await request.json()); if (!parsed.success) return NextResponse.json({ message: "Write between 2 and 1,000 characters." }, { status: 400 });
   const { id } = await params;
   const post = await prisma.communityPost.findFirst({ where: { id, status: { in: ["VISIBLE", "UNDER_REVIEW"] } }, select: { id: true, authorId: true, visibility: true, commentsLocked: true } });

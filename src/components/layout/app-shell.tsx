@@ -10,7 +10,7 @@ import { UserAvatar } from "@/components/layout/user-avatar";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 
-export function AppShell({ children, userName, userAvatarUrl, unread }: { children: React.ReactNode; userName: string; userAvatarUrl?: string | null; unread: number }) {
+export function AppShell({ children, userName, userAvatarUrl, unread, isDemo = false }: { children: React.ReactNode; userName: string; userAvatarUrl?: string | null; unread: number; isDemo?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -51,7 +51,7 @@ export function AppShell({ children, userName, userAvatarUrl, unread }: { childr
       </nav>
       <div className="border-t border-line p-3">
         <div className="mb-2 flex items-center gap-3 rounded-xl bg-parchment px-3 py-3">
-          <UserAvatar name={userName} avatarUrl={userAvatarUrl ? "/api/profile/photo" : null}/><div className="min-w-0"><p className="text-xs text-subtle">Signed in as</p><p className="mt-1 truncate text-sm font-semibold text-ink">{userName}</p></div>
+          <UserAvatar name={userName} avatarUrl={userAvatarUrl ? "/api/profile/photo" : null}/><div className="min-w-0"><p className="text-xs text-subtle">{isDemo ? "Read-only demo" : "Signed in as"}</p><p className="mt-1 truncate text-sm font-semibold text-ink">{userName}</p></div>
         </div>
         <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-muted transition hover:bg-parchment hover:text-ink">
           <LogOut size={18} /> Sign out
@@ -86,7 +86,7 @@ export function AppShell({ children, userName, userAvatarUrl, unread }: { childr
             <ThemeToggle />
           </div>
         </header>
-        <main><div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8 lg:py-9">{children}</div></main>
+        <main><div className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8 lg:py-9">{isDemo ? <div role="status" className="mb-6 flex flex-col gap-2 rounded-xl border border-gold/40 bg-goldSoft px-4 py-3 text-sm text-ink sm:flex-row sm:items-center sm:justify-between"><span><strong>Portfolio demo:</strong> browsing is enabled, but changes are intentionally disabled.</span><Link className="font-semibold text-brand underline-offset-4 hover:underline" href="/register">Create your own account</Link></div> : null}{children}</div></main>
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-paper lg:hidden">

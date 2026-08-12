@@ -58,6 +58,7 @@ The script asks for:
 - Database name: use `lumina`
 - Database user: usually `postgres`
 - The PostgreSQL password selected during installation
+- Optional initial administrator email/password. Leave the email blank if you do not want an admin yet. The password must be 12+ characters and is used only for the seed run; it is not written to `.env`.
 
 The script then:
 
@@ -68,7 +69,7 @@ The script then:
 5. Writes `.env`.
 6. Installs the packages.
 7. Applies the PostgreSQL migration.
-8. Adds plans, figure profiles, sample Scripture, and demo data.
+8. Adds plans, figure profiles, sample Scripture, the read-only demo, and (when you supplied an admin) curated Discover resources.
 9. Verifies the transparent figure and brand assets.
 
 ## 5. Start Lumina
@@ -83,12 +84,9 @@ Open:
 http://localhost:3000
 ```
 
-Demo account:
+Shared demo:
 
-```text
-Email: demo@lumina.app
-Password: Welcome123!
-```
+On the sign-in page, choose **Explore the read-only demo**. The setup script enables the demo account without embedding a public password.
 
 Press `Ctrl+C` in PowerShell to stop the website.
 
@@ -138,6 +136,13 @@ NEXT_PUBLIC_APP_NAME="Lumina"
 BIBLE_API_URL="https://bible-api.com"
 ```
 
+For a first administrator, set bootstrap variables only in the current PowerShell session before seeding:
+
+```powershell
+$env:INITIAL_ADMIN_EMAIL="you@example.com"
+$env:INITIAL_ADMIN_PASSWORD="a-unique-password-at-least-12-characters"
+```
+
 Then run:
 
 ```powershell
@@ -145,9 +150,13 @@ npm install
 npm run db:generate
 npm run db:deploy
 npm run db:seed
+Remove-Item Env:INITIAL_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+Remove-Item Env:INITIAL_ADMIN_EMAIL -ErrorAction SilentlyContinue
 npm run verify:assets
 npm run dev
 ```
+
+The seed never contains a fixed admin credential and never silently promotes a normal user. Once the admin exists, future seeds can reuse an existing active admin without keeping the bootstrap password.
 
 ## Using hosted PostgreSQL instead
 
@@ -222,3 +231,8 @@ npm run start
 ```
 
 A production deployment also needs HTTPS, secure environment variables, regular PostgreSQL backups, and a scheduler for the protected daily-task endpoint.
+
+
+## Uploaded media
+
+Local reading/journal features work without object storage, but profile/community/resource uploads require Cloudinary configuration. See `docs/DEPLOYMENT-FREE.md` for the no-card Cloudinary, Neon, and Vercel walkthrough.

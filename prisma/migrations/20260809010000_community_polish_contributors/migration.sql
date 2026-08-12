@@ -18,6 +18,12 @@ ALTER TABLE "CommunityPostShare"
   ADD COLUMN "message" TEXT,
   ADD COLUMN "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
+-- Prisma's @updatedAt manages this value in application writes. The temporary
+-- default above exists only so any pre-existing share rows can be backfilled
+-- safely while adding the NOT NULL column.
+ALTER TABLE "CommunityPostShare"
+  ALTER COLUMN "updatedAt" DROP DEFAULT;
+
 CREATE TABLE "CommunityPostSave" (
   "id" TEXT NOT NULL,
   "userId" TEXT NOT NULL,

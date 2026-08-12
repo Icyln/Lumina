@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiUser } from "@/lib/auth";
 import { usersBlockEachOther } from "@/lib/community";
+import { createObjectDownloadUrl } from "@/lib/object-storage";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -13,5 +14,9 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   if (!allowed && media.post.status === "VISIBLE" && media.post.visibility === "PUBLIC") allowed = true;
   if (!allowed && media.post.status === "VISIBLE" && media.post.visibility === "FOLLOWERS") allowed = Boolean(await prisma.communityFollow.findUnique({ where: { followerId_followingId: { followerId: user.id, followingId: media.post.authorId } }, select: { id: true } }));
   if (!allowed) return NextResponse.json({ message: "Media not found." }, { status: 404 });
-  return new NextResponse(new Uint8Array(media.bytes), { headers: { "Content-Type": media.contentType, "Content-Length": String(media.byteSize), "Cache-Control": media.post.visibility === "PUBLIC" ? "private, max-age=3600" : "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; media-src 'self'" } });
+  try {
+    return NextResponse.redirect(await createObjectDownloadUrl(media.storageName, media.contentType), 307);
+  } catch {
+    return NextResponse.json({ message: "Media is temporarily unavailable." }, { status: 503 });
+  }
 }

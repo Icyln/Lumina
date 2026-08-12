@@ -1,52 +1,122 @@
 import { NextResponse } from "next/server";
+import { currentActor } from "@/lib/auth";
+import { usersBlockEachOther } from "@/lib/community";
+import { createObjectDownloadUrl } from "@/lib/object-storage";
 import { prisma } from "@/lib/prisma";
-import { readSession } from "@/lib/session";
+
 
 export async function GET(
   _: Request,
-  { params }: { params: Promise<{ userId: string }> },
-) {
-  const session = await readSession();
-
-  if (!session) {
-    return NextResponse.json({ message: "Please sign in." }, { status: 401 });
+  {
+    params,
+  }: {
+    params: Promise<{ userId: string }>;
   }
+) {
 
-  const viewer = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { id: true, isActive: true },
-  });
+  const viewer = await currentActor();
+
 
   if (!viewer?.isActive) {
-    return NextResponse.json({ message: "Please sign in." }, { status: 401 });
+    return NextResponse.json(
+      {
+        message: "Please sign in.",
+      },
+      {
+        status: 401,
+      }
+    );
   }
+
 
   const { userId } = await params;
 
-  const person = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      isActive: true,
-      profilePhoto: {
-        select: {
-          bytes: true,
-          contentType: true,
-          updatedAt: true,
-        },
-      },
-    },
-  });
 
-  if (!person?.isActive || !person.profilePhoto) {
-    return NextResponse.json({ message: "No profile photo." }, { status: 404 });
+  if (
+    viewer.id !== userId &&
+    await usersBlockEachOther(
+      viewer.id,
+      userId
+    )
+  ) {
+    return NextResponse.json(
+      {
+        message: "No profile photo.",
+      },
+      {
+        status: 404,
+      }
+    );
   }
 
-  return new NextResponse(new Uint8Array(person.profilePhoto.bytes), {
-    headers: {
-      "Content-Type": person.profilePhoto.contentType,
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-      ETag: `"${person.profilePhoto.updatedAt.getTime()}"`,
-    },
-  });
+
+
+  const person =
+    await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        isActive: true,
+
+        profilePhoto: {
+          select: {
+            storageName: true,
+            contentType: true,
+          },
+        },
+      },
+    });
+
+
+
+  if (
+    !person?.isActive ||
+    !person.profilePhoto
+  ) {
+    return NextResponse.json(
+      {
+        message: "No profile photo.",
+      },
+      {
+        status: 404,
+      }
+    );
+  }
+
+
+
+  try {
+
+    const url =
+      await createObjectDownloadUrl(
+        person.profilePhoto.storageName,
+        person.profilePhoto.contentType
+      );
+
+
+    return NextResponse.redirect(
+      url,
+      307
+    );
+
+
+  } catch (error) {
+
+    console.error(
+      "Profile photo delivery failed:",
+      error
+    );
+
+
+    return NextResponse.json(
+      {
+        message:
+          "Profile photo is temporarily unavailable.",
+      },
+      {
+        status: 503,
+      }
+    );
+  }
 }

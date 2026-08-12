@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -11,15 +9,15 @@
   --navigation: #203d32;
   --text-primary: #17211b;
   --text-secondary: #536159;
-  --text-muted: #78837c;
+  --text-muted: #66736b;
   --brand: #26734d;
   --brand-dark: #1d5c3c;
   --brand-soft: #e8f4ec;
-  --clay: #c9684a;
+  --clay: #b45336;
   --clay-soft: #fcece6;
-  --gold: #d5a73d;
+  --gold: #98650e;
   --gold-soft: #fff4d6;
-  --deep-blue: #4778a8;
+  --deep-blue: #3e6f9f;
   --blue-soft: #eaf1f7;
   --purple: #7967a8;
   --purple-soft: #f0ecf8;
@@ -61,7 +59,7 @@ body {
   min-height: 100vh;
   background: var(--background);
   color: var(--text-primary);
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: var(--font-inter), "Segoe UI", Arial, sans-serif;
   text-rendering: optimizeLegibility;
   line-height: 1.5;
 }
@@ -118,7 +116,7 @@ img { max-width: 100%; }
 }
 
 .prose-scripture {
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-family: var(--font-inter), "Segoe UI", Arial, sans-serif;
   font-size: var(--reader-font-size, 19px);
   line-height: 1.9;
   letter-spacing: -0.005em;

@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiUser } from "@/lib/auth";
-import { parseResourceForm, uniqueResourceSlug } from "@/lib/admin-resources";
+import { parseResourceForm, uniqueResourceSlug, verifyResourceCover } from "@/lib/admin-resources";
+import { demoWriteGuard } from "@/lib/demo-mode";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
   const user = await apiUser();
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
+  const demoBlocked = demoWriteGuard(user);
+  if (demoBlocked) return demoBlocked;
   if (user.contributorStatus !== "APPROVED") return NextResponse.json({ message: "Contributor permission is required before submitting Discover content." }, { status: 403 });
 
   const form = await request.formData();
@@ -16,6 +19,7 @@ export async function POST(request: NextRequest) {
   form.set("removeCover", "false");
   const parsed = await parseResourceForm(form);
   if ("error" in parsed) return NextResponse.json({ message: parsed.error }, { status: 400 });
+  try { await verifyResourceCover(parsed.cover, user.id); } catch (error) { return NextResponse.json({ message: error instanceof Error ? error.message : "The cover upload could not be verified." }, { status: 400 }); }
   const { removeCover: _, status: __, featured: ___, sortOrder: ____, ...fields } = parsed.data;
   const resource = await prisma.christianResource.create({
     data: {

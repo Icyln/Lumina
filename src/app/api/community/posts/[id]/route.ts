@@ -1,3 +1,4 @@
+import { demoWriteGuard } from "@/lib/demo-mode";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
@@ -12,7 +13,7 @@ const schema = z.object({
 });
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser();
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const access = communityWriteAccess(user);
   if (!access.allowed) return NextResponse.json({ message: access.message }, { status: access.status });
@@ -50,7 +51,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 }
 
 export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser();
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const { id } = await params;
   const result = await prisma.communityPost.updateMany({ where: { id, authorId: user.id, status: { in: ["VISIBLE", "UNDER_REVIEW"] } }, data: { status: "REMOVED" } });

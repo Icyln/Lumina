@@ -4,6 +4,7 @@ import { Camera, LoaderCircle, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { UserAvatar } from "@/components/layout/user-avatar";
+import { uploadObject } from "@/lib/client-upload";
 
 export function ProfilePhotoEditor({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
   const router = useRouter();
@@ -41,8 +42,12 @@ export function ProfilePhotoEditor({ name, avatarUrl }: { name: string; avatarUr
     context.drawImage(image, drawX, drawY, width, height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
     if (!blob) { setBusy(false); setMessage("The crop could not be prepared."); return; }
-    const form = new FormData(); form.set("photo", blob, "profile.jpg");
-    const response = await fetch("/api/profile/photo", { method: "POST", body: form });
+    const uploaded = await uploadObject(new File([blob], "profile.jpg", { type: "image/jpeg" }), "PROFILE_PHOTO");
+    const response = await fetch("/api/profile/photo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(uploaded),
+    });
     const json = await response.json().catch(() => ({})); setBusy(false);
     if (!response.ok) { setMessage(json.message || "The photo could not be saved."); return; }
     setPreview(""); setMessage("Profile photo saved privately."); router.refresh();

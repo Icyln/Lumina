@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
-import { communityWriteAccess, screenCommunityText } from "@/lib/community";
 import { prepareCommunityMedia } from "@/lib/community-media";
+import { communityWriteAccess, screenCommunityText } from "@/lib/community";
+import { demoWriteGuard } from "@/lib/demo-mode";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -15,6 +16,13 @@ const schema = z.object({
   visibility: z.enum(["PUBLIC", "FOLLOWERS", "PRIVATE"]),
   forumCategoryId: z.string().trim().optional(),
   pollOptions: z.array(z.string().trim().min(1).max(120)).max(6).optional(),
+  media: z.array(z.object({
+    storageName: z.string(),
+    contentType: z.string(),
+    byteSize: z.number().int().positive(),
+    width: z.number().int().positive().nullable().optional(),
+    height: z.number().int().positive().nullable().optional(),
+  })).max(4).optional(),
 }).superRefine((value, context) => {
   if (value.content.trim().length < 2 && !value.scriptureText?.trim()) context.addIssue({ code: "custom", message: "Write something or share a Scripture verse." });
   if (value.type === "DISCUSSION" && (!value.title || !value.forumCategoryId)) context.addIssue({ code: "custom", message: "Discussions require a title and category." });
@@ -25,28 +33,16 @@ const schema = z.object({
 export async function POST(request: NextRequest) {
   const user = await apiUser();
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
+  const demoBlocked = demoWriteGuard(user);
+  if (demoBlocked) return demoBlocked;
   const access = communityWriteAccess(user);
   if (!access.allowed) return NextResponse.json({ message: access.message }, { status: access.status });
-  if (!rateLimit(`community:post:${user.id}`, 3, 10 * 60_000).allowed) return NextResponse.json({ message: "Please pause before sharing another post." }, { status: 429 });
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > 27 * 1024 * 1024) return NextResponse.json({ message: "The post and its media must be smaller than 25 MB." }, { status: 413 });
+  if (!(await rateLimit(`community:post:${user.id}`, 3, 10 * 60_000)).allowed) return NextResponse.json({ message: "Please pause before sharing another post." }, { status: 429 });
 
   try {
-    const form = await request.formData();
-    const pollOptions = form.getAll("pollOption").map((item) => String(item).trim()).filter(Boolean);
-    const parsed = schema.safeParse({
-      content: form.get("content"),
-      title: form.get("title") || undefined,
-      scriptureReference: form.get("scriptureReference") || undefined,
-      scriptureText: form.get("scriptureText") || undefined,
-      type: form.get("type"),
-      visibility: form.get("visibility"),
-      forumCategoryId: form.get("forumCategoryId") || undefined,
-      pollOptions: pollOptions.length ? pollOptions : undefined,
-    });
+    const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ message: parsed.error.issues[0]?.message || "Check your post and try again." }, { status: 400 });
-    const files = form.getAll("media").filter((item): item is File => item instanceof File && item.size > 0);
-    const media = await prepareCommunityMedia(files);
+    const media = await prepareCommunityMedia(parsed.data.media || [], user.id);
     if (parsed.data.type === "DISCUSSION" && !await prisma.communityForumCategory.findFirst({ where: { id: parsed.data.forumCategoryId, isActive: true }, select: { id: true } })) return NextResponse.json({ message: "Choose an active discussion category." }, { status: 400 });
     const status = parsed.data.visibility === "PRIVATE" ? "VISIBLE" as const : screenCommunityText(parsed.data.content);
     const post = await prisma.$transaction(async (tx) => {

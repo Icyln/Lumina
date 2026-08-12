@@ -38,8 +38,8 @@ export default {
         xl3: "1.75rem",
       },
       fontFamily: {
-        sans: ["Inter", "Segoe UI", "Arial", "sans-serif"],
-        scripture: ["Inter", "Segoe UI", "Arial", "sans-serif"],
+        sans: ["var(--font-inter)", "Segoe UI", "Arial", "sans-serif"],
+        scripture: ["var(--font-inter)", "Segoe UI", "Arial", "sans-serif"],
       },
     },
   },

@@ -17,6 +17,7 @@ model User {
   avatarUrl                     String?
   role                          UserRole                    @default(USER)
   isActive                      Boolean                     @default(true)
+  isDemo                        Boolean                     @default(false)
   communityStatus               CommunityStatus             @default(ACTIVE)
   communitySuspendedUntil       DateTime?
   communityGuidelinesAcceptedAt DateTime?
@@ -158,7 +159,6 @@ model CommunityMedia {
   kind        CommunityMediaKind
   storageName String             @unique
   contentType String
-  bytes       Bytes
   byteSize    Int
   width       Int?
   height      Int?
@@ -377,7 +377,6 @@ model ProfilePhoto {
   id          String   @id @default(cuid())
   userId      String   @unique
   storageName String   @unique
-  bytes       Bytes
   contentType String
   byteSize    Int
   createdAt   DateTime @default(now())
@@ -403,7 +402,7 @@ model ChristianResource {
   durationMinutes  Int?
   readingMinutes   Int?
   pageCount        Int?
-  coverImage       Bytes?
+  coverStorageName String?             @unique
   coverContentType String?
   coverByteSize    Int?
   featured         Boolean            @default(false)
@@ -723,6 +722,16 @@ enum Theme {
   SYSTEM
   LIGHT
   DARK
+}
+
+model RateLimitBucket {
+  key         String
+  windowStart DateTime
+  count       Int      @default(1)
+  expiresAt   DateTime
+
+  @@id([key, windowStart])
+  @@index([expiresAt])
 }
 
 enum UserRole {

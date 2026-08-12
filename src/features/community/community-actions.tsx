@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { UserAvatar } from "@/components/layout/user-avatar";
+import { uploadCommunityFiles } from "@/lib/client-upload";
 import { parseScriptureReference } from "@/lib/scripture-reference";
 
 async function send(url: string, method: string, body?: unknown) {
@@ -75,15 +76,20 @@ export function CommunityComposer({ userName, avatarUrl, initialType = "REFLECTI
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setMessage("");
     try {
-      const form = new FormData();
-      form.set("content", content);
-      form.set("scriptureReference", reference);
-      if (scripturePreview) form.set("scriptureText", scripturePreview);
-      form.set("type", type);
-      form.set("visibility", visibility);
-      files.forEach((file) => form.append("media", file));
-      if (type === "POLL") pollOptions.map((item) => item.trim()).filter(Boolean).forEach((item) => form.append("pollOption", item));
-      const response = await fetch("/api/community/posts", { method: "POST", body: form });
+      const media = files.length ? await uploadCommunityFiles(files) : [];
+      const response = await fetch("/api/community/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content,
+          scriptureReference: reference || undefined,
+          scriptureText: scripturePreview || undefined,
+          type,
+          visibility,
+          media,
+          pollOptions: type === "POLL" ? pollOptions.map((item) => item.trim()).filter(Boolean) : undefined,
+        }),
+      });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(json.message || "Could not share your post.");
       setContent(""); setReference(""); setShowScripture(false); setScripturePreview(""); setFiles([]); setPollOptions(["", ""]);

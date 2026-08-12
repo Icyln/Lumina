@@ -1,3 +1,4 @@
+import { demoWriteGuard } from "@/lib/demo-mode";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
@@ -9,7 +10,7 @@ import { updateStreak } from "@/lib/streaks";
 const schema = z.object({ book: z.string().min(1), chapter: z.number().int().positive(), sessionId: z.string().optional(), durationSeconds: z.number().int().nonnegative().default(0) });
 
 export async function POST(request: NextRequest) {
-  const user = await apiUser();
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ message: "This chapter could not be marked complete." }, { status: 400 });

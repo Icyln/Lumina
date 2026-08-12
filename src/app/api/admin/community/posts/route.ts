@@ -14,43 +14,27 @@ const schema = z.object({
   notifyUsers: z.boolean().default(false),
   pollOptions: z.array(z.string().trim().min(1).max(120)).max(6).optional(),
   pollEndsAt: z.string().datetime().optional().nullable(),
+  media: z.array(z.object({
+    storageName: z.string(),
+    contentType: z.string(),
+    byteSize: z.number().int().positive(),
+    width: z.number().int().positive().nullable().optional(),
+    height: z.number().int().positive().nullable().optional(),
+  })).max(1).optional(),
 }).superRefine((value, context) => {
   if (value.type === "POLL" && (!value.pollOptions || value.pollOptions.length < 2)) {
     context.addIssue({ code: "custom", message: "Polls require at least two options." });
   }
 });
 
-function checked(value: FormDataEntryValue | null) {
-  return value === "true" || value === "on";
-}
-
 export async function POST(request: NextRequest) {
   const admin = await apiAdmin();
   if (!admin) return NextResponse.json({ message: "Administrator access required." }, { status: 403 });
 
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > 7 * 1024 * 1024) return NextResponse.json({ message: "The official post image must be smaller than 5 MB." }, { status: 413 });
-
   try {
-    const form = await request.formData();
-    const pollOptions = form.getAll("pollOption").map((item) => String(item).trim()).filter(Boolean);
-    const pollEndsAtValue = String(form.get("pollEndsAt") || "").trim();
-    const parsed = schema.safeParse({
-      type: form.get("type"),
-      title: form.get("title"),
-      content: form.get("content"),
-      scriptureReference: form.get("scriptureReference") || undefined,
-      isPinned: checked(form.get("isPinned")),
-      commentsLocked: checked(form.get("commentsLocked")),
-      notifyUsers: checked(form.get("notifyUsers")),
-      pollOptions: pollOptions.length ? pollOptions : undefined,
-      pollEndsAt: pollEndsAtValue ? new Date(pollEndsAtValue).toISOString() : null,
-    });
+    const parsed = schema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ message: parsed.error.issues[0]?.message || "Check the Community post." }, { status: 400 });
-
-    const files = form.getAll("media").filter((item): item is File => item instanceof File && item.size > 0);
-    if (files.length > 1) return NextResponse.json({ message: "Official posts can include one image." }, { status: 400 });
-    const media = await prepareCommunityMedia(files);
+    const media = await prepareCommunityMedia(parsed.data.media || [], admin.id);
     if (media.some((item) => item.kind !== "IMAGE")) return NextResponse.json({ message: "Official posts currently support images only." }, { status: 400 });
 
     const data = parsed.data;

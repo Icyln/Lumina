@@ -1,10 +1,11 @@
+import { demoWriteGuard } from "@/lib/demo-mode";
 import { NextRequest, NextResponse } from "next/server";
 import { apiUser } from "@/lib/auth";
 import { usersBlockEachOther } from "@/lib/community";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser();
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const { id } = await params;
   const post = await prisma.communityPost.findFirst({ where: { id, status: "VISIBLE" }, select: { id: true, authorId: true, visibility: true } });
@@ -16,7 +17,7 @@ export async function POST(_: NextRequest, { params }: { params: Promise<{ id: s
 }
 
 export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser();
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const { id } = await params;
   await prisma.communityPostSave.deleteMany({ where: { userId: user.id, postId: id } });
