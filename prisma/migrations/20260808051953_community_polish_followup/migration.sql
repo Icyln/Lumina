@@ -1,2 +1,9 @@
--- AlterTable
-ALTER TABLE "CommunityPostShare" ALTER COLUMN "updatedAt" DROP DEFAULT;
+-- Intentionally empty.
+--
+-- This migration was originally generated before CommunityPostShare existed,
+-- but attempted to alter CommunityPostShare.updatedAt. On a fresh database,
+-- that made the migration history impossible to replay in timestamp order.
+--
+-- The updatedAt default is now dropped in
+-- 20260809010000_community_polish_contributors, immediately after that column
+-- is added to CommunityPostShare.

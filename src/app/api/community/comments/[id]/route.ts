@@ -1,3 +1,4 @@
+import { demoWriteGuard } from "@/lib/demo-mode";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
@@ -6,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 
 const schema = z.object({ content: z.string().trim().min(2).max(1000) });
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser(); if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked; if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const access = communityWriteAccess(user); if (!access.allowed) return NextResponse.json({ message: access.message }, { status: access.status });
   const parsed = schema.safeParse(await request.json()); if (!parsed.success) return NextResponse.json({ message: "Check your comment and try again." }, { status: 400 });
   const { id } = await params;
@@ -21,7 +22,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   return result.count ? NextResponse.json({ ok: true }) : NextResponse.json({ message: "Comment not found." }, { status: 404 });
 }
 export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser(); if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 }); const { id } = await params;
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked; if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 }); const { id } = await params;
   const result = await prisma.communityComment.updateMany({ where: { id, authorId: user.id, status: { in: ["VISIBLE", "UNDER_REVIEW"] } }, data: { status: "REMOVED" } });
   return result.count ? NextResponse.json({ ok: true }) : NextResponse.json({ message: "Comment not found." }, { status: 404 });
 }

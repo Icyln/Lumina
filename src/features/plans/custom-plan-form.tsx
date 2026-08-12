@@ -42,22 +42,22 @@ export function CustomPlanForm() {
       {message ? <div className="mb-6 rounded-xl border border-danger bg-paper px-4 py-3 text-sm font-semibold text-danger">{message}</div> : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="label">Plan name</label>
-          <input className="field" name="title" required maxLength={100} placeholder="Read the Gospel of John" />
+          <label className="label" htmlFor="custom-plan-title">Plan name</label>
+          <input className="field" id="custom-plan-title" name="title" required maxLength={100} placeholder="Read the Gospel of John" />
         </div>
         <div className="sm:col-span-2">
-          <label className="label">What is this plan for?</label>
-          <textarea className="field min-h-24" name="description" maxLength={500} placeholder="A steady chapter-by-chapter journey through John." />
+          <label className="label" htmlFor="custom-plan-description">What is this plan for?</label>
+          <textarea className="field min-h-24" id="custom-plan-description" name="description" maxLength={500} placeholder="A steady chapter-by-chapter journey through John." />
         </div>
         <div>
-          <label className="label">Bible book</label>
-          <select className="field" name="book" value={book} onChange={(event) => setBook(event.target.value)}>
+          <label className="label" htmlFor="custom-plan-book">Bible book</label>
+          <select className="field" id="custom-plan-book" name="book" value={book} onChange={(event) => setBook(event.target.value)}>
             {bibleBooks.map(([name]) => <option key={name} value={name}>{name}</option>)}
           </select>
         </div>
         <div>
-          <label className="label">Chapters each day</label>
-          <select className="field" name="chaptersPerDay" defaultValue="1">
+          <label className="label" htmlFor="custom-plan-per-day">Chapters each day</label>
+          <select className="field" id="custom-plan-per-day" name="chaptersPerDay" defaultValue="1">
             <option value="1">1 chapter</option>
             <option value="2">2 chapters</option>
             <option value="3">3 chapters</option>
@@ -66,20 +66,20 @@ export function CustomPlanForm() {
           </select>
         </div>
         <div>
-          <label className="label">Start chapter</label>
-          <input className="field" name="startChapter" type="number" min="1" max={maxChapter} defaultValue="1" required />
+          <label className="label" htmlFor="custom-plan-start">Start chapter</label>
+          <input className="field" id="custom-plan-start" name="startChapter" type="number" min="1" max={maxChapter} defaultValue="1" required />
         </div>
         <div>
-          <label className="label">End chapter</label>
-          <input className="field" name="endChapter" type="number" min="1" max={maxChapter} defaultValue={maxChapter} required />
+          <label className="label" htmlFor="custom-plan-end">End chapter</label>
+          <input className="field" id="custom-plan-end" name="endChapter" type="number" min="1" max={maxChapter} defaultValue={maxChapter} required />
         </div>
         <div>
-          <label className="label">Estimated minutes each day</label>
-          <input className="field" name="estimatedMinutes" type="number" min="3" max="90" defaultValue="10" required />
+          <label className="label" htmlFor="custom-plan-minutes">Estimated minutes each day</label>
+          <input className="field" id="custom-plan-minutes" name="estimatedMinutes" type="number" min="3" max="90" defaultValue="10" required />
         </div>
         <div>
-          <label className="label">Reflection prompt</label>
-          <input className="field" name="reflectionPrompt" maxLength={240} placeholder="What stood out, and why?" />
+          <label className="label" htmlFor="custom-plan-prompt">Reflection prompt</label>
+          <input className="field" id="custom-plan-prompt" name="reflectionPrompt" maxLength={240} placeholder="What stood out, and why?" />
         </div>
       </div>
       <div className="mt-7 rounded-xl border border-line bg-paper p-4 text-sm leading-6 text-muted">

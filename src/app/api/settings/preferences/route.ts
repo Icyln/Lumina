@@ -1,3 +1,4 @@
+import { demoWriteGuard } from "@/lib/demo-mode";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
@@ -20,7 +21,7 @@ const schema = z.object({
 const checked = (value: unknown) => value === true || value === "true";
 
 export async function POST(request: NextRequest) {
-  const user = await apiUser();
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ message: "Check your reading preferences." }, { status: 400 });

@@ -9,7 +9,7 @@ const schema = z.object({ email: z.string().email(), password: z.string().min(8)
 
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for") || "local";
-  if (!rateLimit(`login:${ip}`, 12, 60_000).allowed) return NextResponse.json({ message: "Please wait a moment before trying again." }, { status: 429 });
+  if (!(await rateLimit(`login:${ip}`, 12, 60_000)).allowed) return NextResponse.json({ message: "Please wait a moment before trying again." }, { status: 429 });
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ message: "Enter a valid email and password." }, { status: 400 });
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });

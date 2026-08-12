@@ -13,7 +13,7 @@ export type ResourceCardItem = {
   description: string;
   topic: string;
   difficulty: string;
-  coverImage: Uint8Array | null;
+  coverStorageName: string | null;
   thumbnailUrl: string | null;
   seriesTitle: string | null;
   sequenceNumber: number | null;
@@ -31,7 +31,7 @@ export function ResourceCard({ resource }: { resource: ResourceCardItem }) {
 
   return (
     <article className="card flex h-full flex-col overflow-hidden">
-      <ResourceCover id={resource.id} type={resource.type} title={resource.title} hasCover={Boolean(resource.coverImage)} thumbnailUrl={resource.thumbnailUrl} className={resource.type === "BOOK" ? "h-52" : "aspect-[16/8.6] min-h-0"} />
+      <ResourceCover id={resource.id} type={resource.type} title={resource.title} hasCover={Boolean(resource.coverStorageName)} thumbnailUrl={resource.thumbnailUrl} className={resource.type === "BOOK" ? "h-52" : "aspect-[16/8.6] min-h-0"} />
       <div className="flex flex-1 flex-col p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="chip">{resourceTypeLabel(resource.type)}</span>

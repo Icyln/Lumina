@@ -1,105 +1,90 @@
 # Lumina
 
-**Lumina** is a personal Bible reading and Christian community platform built around a simple rhythm:
+**Lumina** is a full-stack Bible reading and Christian community platform built around:
 
 > **Read → Reflect → Remember → Connect**
 
-It brings Bible reading, journaling, reading plans, Scripture memory, progress tracking, Christian resources, and community into one place.
+It combines Scripture reading, journaling, reading plans, memory review, progress tracking, Christian resources, community interaction, moderation, and an administrator workspace in one product.
 
-## Main Features
+## Highlights
 
-- English Bible reader with chapter audio, progress saving, highlights, bookmarks, notes, and focus mode
-- Guided reading plans and custom personal plans
-- Private journal for reflections, prayers, gratitude, sermons, and reading notes
-- Scripture memory review with spaced practice
-- Personal library for saved verses, notes, highlights, bookmarks, and resources
-- Reading history, goals, calendar, progress, and statistics
-- 34 biblical figures with unlockable Journey content
-- Optional **Ask Lumina** AI-assisted Bible study
-- Admin-curated **Discover** resources including books, sermons, podcasts, courses, and articles
-- Community posts, comments, reactions, reposts, polls, follows, messaging, reports, and blocking
-- Official admin announcements, notices, polls, and community posts
-- Admin workspace for users, resources, community moderation, reports, bans, suspensions, and appeals
-- Community, reading, and official notifications
-- Profile photo, account, reading, appearance, and notification settings
-- Secure authentication with **User** and **Admin** roles
-- Responsive desktop and mobile experience with light and dark modes
-
-## Purpose
-
-Lumina aims to make Bible reading more consistent and meaningful by connecting:
-
-**Scripture → Reflection → Memory → Progress → Community**
+- Bible reader with progress, highlights, bookmarks, notes, focus mode, and optional licensed-version/audio integrations
+- Guided and custom reading plans
+- Private journal, goals, history, statistics, and Scripture memory review
+- Journey Figure unlock system
+- Community posts, visibility controls, comments, polls, follows, blocking, messaging, reports, appeals, and moderation
+- User/Admin role separation and signed HTTP-only sessions
+- Read-only shared portfolio demo mode
+- Direct private object-storage uploads for profile photos, resource covers, community images, and video
+- Database-backed rate limiting suitable across multiple app instances
+- Responsive light/dark UI with accessibility improvements
+- 28 focused Vitest tests, 6 Playwright flows, ESLint, Prettier, and GitHub Actions CI
 
 ## Stack
 
-- Next.js 16 and React 19
+- Next.js 16 / React 19
 - TypeScript
 - Tailwind CSS
 - PostgreSQL
-- Prisma ORM with the PostgreSQL driver adapter
-- Zod validation
+- Prisma ORM + PostgreSQL adapter
+- Zod
+- Cloudinary authenticated image/video storage
+- Vitest + Playwright
 
-Docker and SQLite are not used.
+## Quick local start
 
-## Quick start on Windows
-
-1. Install Node.js 22.12 or newer.
-2. Install PostgreSQL for Windows and remember the password selected for the `postgres` account.
-3. Extract this project.
-4. Open PowerShell in the project folder.
-5. Run:
+1. Install Node.js 22.12+ and PostgreSQL.
+2. Copy `.env.example` to `.env` and set `DATABASE_URL`, `SESSION_SECRET`, and `CRON_SECRET`.
+3. Install packages and initialize the database:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\setup.ps1
-.\start.ps1
+npm install
+npm run db:generate
+npm run db:deploy
+npm run db:seed
+npm run dev
 ```
 
 Open `http://localhost:3000`.
 
-Demo account:
+The seed contains **no fixed administrator password**. To bootstrap an administrator, set `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` before `npm run db:seed`.
 
-```text
-Email: demo@lumina.app
-Password: Welcome123!
-```
+For the optional shared portfolio demo, set `SEED_DEMO_ACCOUNT=true`. The login page exposes a read-only demo button rather than embedding a public password.
 
-Local administrator account (created by `npm run db:seed`):
+Uploads require only the three `CLOUDINARY_*` server variables. No bucket, CORS rule, upload preset, card, PayPal, or checkout is required for the Cloudinary Free setup. See **[docs/DEPLOYMENT-FREE.md](./docs/DEPLOYMENT-FREE.md)** for the no-card Vercel/Neon/Cloudinary walkthrough.
 
-```text
-Email: admin@lumina.app
-Password: Admin123!
-```
+Windows users can also use [SETUP-WINDOWS-POSTGRESQL.md](./SETUP-WINDOWS-POSTGRESQL.md).
+Review the implementation details and migration caveats in [CHANGES-PORTFOLIO-HARDENING.md](./CHANGES-PORTFOLIO-HARDENING.md).
 
-Change or remove both seeded passwords before deploying. Administrators are sent to the separate `/admin` workspace and do not receive access to the normal reading interface while using an admin-role account.
-
-See [SETUP-WINDOWS-POSTGRESQL.md](./SETUP-WINDOWS-POSTGRESQL.md) for detailed instructions and troubleshooting.
-
-## Useful commands
+## Verification commands
 
 ```powershell
-npm run dev             # Start development mode
-npm run build           # Create a production build
-npm run typecheck       # Check TypeScript
-npm run verify:assets   # Confirm figure and logo assets
-npm run db:deploy       # Apply committed migrations
-npm run db:seed         # Add initial data
-npm run db:studio       # Open Prisma Studio
+npm run lint             # ESLint
+npm run typecheck        # TypeScript
+npm test                 # 28 Vitest tests
+npm run test:coverage    # Optional V8 coverage report
+npm run test:e2e         # 6 Playwright flows
+npm run build            # Next.js production build
+npm run format:check     # Prettier check
 ```
+
+CI in `.github/workflows/ci.yml` runs PostgreSQL migrations/seed, lint, typecheck, unit tests, build, and Playwright tests on pushes to `main` and pull requests.
 
 ## Project organization
 
 ```text
-prisma/                 Database schema, migration, and seed data
-public/brand/           Transparent Lumina SVG brand marks
-public/figures/         Optimized transparent Journey Figure artwork
-scripts/                Setup support and asset verification
-src/app/                Pages and server endpoints
-src/components/         Shared interface components
-src/config/             Bible, navigation, plan, and figure definitions
-src/features/           Feature-specific interactive components
-src/lib/                Authentication, database, progress, plans, and utilities
-src/types/              Shared application types
+.github/workflows/       Continuous integration
+prisma/                  Schema, committed migrations, and seed data
+public/                   Static brand and Journey Figure assets
+scripts/                  Setup/verification utilities
+src/app/                  Next.js pages and API routes
+src/components/           Shared UI/layout components
+src/config/               Stable Bible/navigation/plan definitions
+src/features/             Feature-specific interactive UI and hooks
+src/lib/                  Auth, database, object storage, rate limits, utilities
+tests/unit/               Focused Vitest tests
+tests/e2e/                Playwright user flows
+docs/                     Architecture, safety, and deployment notes
 ```
+
 

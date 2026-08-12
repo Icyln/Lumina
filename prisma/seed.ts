@@ -1,5 +1,6 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
+import { randomUUID } from "node:crypto";
 import { addDays, subDays } from "date-fns";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
@@ -89,14 +90,39 @@ async function seedBibleSamples() {
 }
 
 async function seedDemoUser() {
-  const passwordHash = await bcrypt.hash("Welcome123!", 12);
-  const user = await prisma.user.upsert({
-    where: { email: "demo@lumina.app" },
-    update: { role: "USER", isActive: true },
-    create: {
+  if (process.env.SEED_DEMO_ACCOUNT !== "true") {
+    console.log("Skipping demo account seed (set SEED_DEMO_ACCOUNT=true to enable it).");
+    return;
+  }
+  const email = (process.env.DEMO_ACCOUNT_EMAIL || "demo@lumina.app").trim().toLowerCase();
+  // The portfolio demo signs in through /api/auth/demo. A random fallback keeps direct
+  // password login unavailable unless you deliberately configure a local demo password.
+  const configuredPassword = process.env.DEMO_ACCOUNT_PASSWORD;
+  if (configuredPassword && configuredPassword.length < 12) {
+    throw new Error("DEMO_ACCOUNT_PASSWORD must be at least 12 characters when provided.");
+  }
+  const existingDemo = await prisma.user.findUnique({ where: { email } });
+  const configuredPasswordHash = configuredPassword ? await bcrypt.hash(configuredPassword, 12) : null;
+  const passwordHashForCreate = configuredPasswordHash || await bcrypt.hash(`${randomUUID()}-${randomUUID()}`, 12);
+
+  const user = existingDemo
+    ? await prisma.user.update({
+        where: { id: existingDemo.id },
+        data: {
+          role: "USER",
+          isActive: true,
+          isDemo: true,
+          // Never randomize an existing demo account's password during an ordinary seed.
+          // Only change it when DEMO_ACCOUNT_PASSWORD was deliberately supplied.
+          ...(configuredPasswordHash ? { passwordHash: configuredPasswordHash } : {}),
+        },
+      })
+    : await prisma.user.create({
+        data: {
       name: "Grace Reader",
-      email: "demo@lumina.app",
-      passwordHash,
+      email,
+      passwordHash: passwordHashForCreate,
+      isDemo: true,
       bio: "Building a steady rhythm of reading, reflection, and remembrance.",
       favoriteVerse: "John 14:27",
       lastReadBook: "John",
@@ -116,7 +142,13 @@ async function seedDemoUser() {
           { type: "PLAN_UPDATE", title: "Today’s reading is ready", message: "Continue with John 15 and a short reflection.", href: "/plans" },
         ],
       },
-    },
+        },
+      });
+
+  await prisma.userSettings.upsert({
+    where: { userId: user.id },
+    create: { userId: user.id, weeklyReadingGoal: 5 },
+    update: {},
   });
 
   const progressItems = [
@@ -211,11 +243,45 @@ async function seedDemoUser() {
 }
 
 async function seedAdminAndResources() {
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@lumina.app" },
-    update: { role: "ADMIN", isActive: true },
-    create: { name: "Lumina Admin", email: "admin@lumina.app", passwordHash: await bcrypt.hash("Admin123!", 12), role: "ADMIN", isActive: true },
-  });
+  const email = process.env.INITIAL_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.INITIAL_ADMIN_PASSWORD;
+  if (password && !email) {
+    throw new Error("INITIAL_ADMIN_EMAIL is required when INITIAL_ADMIN_PASSWORD is set.");
+  }
+
+  let admin = email ? await prisma.user.findUnique({ where: { email } }) : null;
+  if (admin && admin.role !== "ADMIN") {
+    throw new Error(
+      "INITIAL_ADMIN_EMAIL already belongs to a non-admin account. Choose a fresh bootstrap email instead of promoting an existing user automatically.",
+    );
+  }
+
+  if (!admin && email && password) {
+    if (password.length < 12) throw new Error("INITIAL_ADMIN_PASSWORD must be at least 12 characters.");
+    admin = await prisma.user.create({
+      data: {
+        name: "Lumina Admin",
+        email,
+        passwordHash: await bcrypt.hash(password, 12),
+        role: "ADMIN",
+        isActive: true,
+        isDemo: false,
+      },
+    });
+  }
+
+  // Once an administrator exists, future seeds can refresh curated resources without
+  // keeping the bootstrap password in .env. If no email is configured, reuse an
+  // existing active admin rather than creating any hidden/default credential.
+  if (!admin && !email) {
+    admin = await prisma.user.findFirst({ where: { role: "ADMIN", isActive: true }, orderBy: { createdAt: "asc" } });
+  }
+  if (!admin) {
+    console.log(
+      "Skipping administrator/resource seed. Set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD once to bootstrap an admin.",
+    );
+    return;
+  }
   await prisma.christianResource.updateMany({ where: { slug: { in: ["practice-presence-of-god", "bibleproject-podcast", "bibleproject-classroom", "christian-classics-ethereal-library", "how-to-read-bible"] } }, data: { status: "ARCHIVED", updatedById: admin.id } });
   const bibleProjectCredit = "BibleProject is the author and owner of this content. Lumina links to the unmodified official resource at bibleproject.com.";
   const gloryCredit = "Official PDF download supplied by Glory to God Ministries International. Lumina does not copy or store the book file.";
@@ -258,7 +324,7 @@ async function main() {
   await seedBibleSamples();
   await seedDemoUser();
   await seedAdminAndResources();
-  console.log("Lumina seed complete. User: demo@lumina.app / Welcome123! · Admin: admin@lumina.app / Admin123!");
+  console.log("Lumina seed complete. Credentials are read from environment variables; no fixed passwords are embedded in the seed.");
 }
 
 main()

@@ -1,3 +1,4 @@
+import { demoWriteGuard } from "@/lib/demo-mode";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
@@ -6,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 const schema = z.object({ id: z.string().optional(), book: z.string().min(1), chapter: z.number().int().positive(), lastVerse: z.number().int().positive().optional(), durationSeconds: z.number().int().nonnegative().optional(), action: z.enum(["start", "finish"]) });
 
 export async function POST(request: NextRequest) {
-  const user = await apiUser();
+  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ message: "The reading session could not be saved." }, { status: 400 });

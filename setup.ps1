@@ -58,6 +58,25 @@ finally {
 }
 if ([string]::IsNullOrWhiteSpace($dbPassword)) { throw "A PostgreSQL password is required." }
 
+Write-Step "Optional administrator bootstrap"
+$adminEmailInput = Read-Host "Initial admin email (leave blank to skip admin and curated Discover resources)"
+$adminEmail = $adminEmailInput.Trim().ToLowerInvariant()
+$adminPassword = ""
+if (-not [string]::IsNullOrWhiteSpace($adminEmail)) {
+    if ($adminEmail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') {
+        throw "Enter a valid initial administrator email address."
+    }
+    $secureAdminPassword = Read-Host "Initial admin password (12+ characters; used only for this seed run)" -AsSecureString
+    $adminPasswordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureAdminPassword)
+    try {
+        $adminPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($adminPasswordPointer)
+    }
+    finally {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($adminPasswordPointer)
+    }
+    if ($adminPassword.Length -lt 12) { throw "The initial administrator password must be at least 12 characters." }
+}
+
 $psql = Find-PostgresTool "psql"
 $createdb = Find-PostgresTool "createdb"
 $env:PGPASSWORD = $dbPassword
@@ -100,6 +119,14 @@ $cronSecret = (& node -e "console.log(require('node:crypto').randomBytes(48).toS
 DATABASE_URL="$connection"
 SESSION_SECRET="$sessionSecret"
 CRON_SECRET="$cronSecret"
+SEED_DEMO_ACCOUNT="true"
+DEMO_ACCOUNT_EMAIL="demo@lumina.app"
+DEMO_ACCOUNT_PASSWORD=""
+INITIAL_ADMIN_EMAIL=""
+INITIAL_ADMIN_PASSWORD=""
+CLOUDINARY_CLOUD_NAME=""
+CLOUDINARY_API_KEY=""
+CLOUDINARY_API_SECRET=""
 NEXT_PUBLIC_APP_NAME="Lumina"
 BIBLE_API_URL="https://bible-api.com"
 API_BIBLE_KEY=""
@@ -119,9 +146,20 @@ Write-Step "Creating database tables"
 npm run db:deploy
 if ($LASTEXITCODE -ne 0) { throw "Database migration failed. Check DATABASE_URL and PostgreSQL permissions." }
 
-Write-Step "Adding plans, figures, sample Scripture, and the demo account"
-npm run db:seed
-if ($LASTEXITCODE -ne 0) { throw "Database seed failed." }
+Write-Step "Adding plans, figures, sample Scripture, the read-only demo account, and optional admin resources"
+if (-not [string]::IsNullOrWhiteSpace($adminEmail)) {
+    $env:INITIAL_ADMIN_EMAIL = $adminEmail
+    $env:INITIAL_ADMIN_PASSWORD = $adminPassword
+}
+try {
+    npm run db:seed
+    if ($LASTEXITCODE -ne 0) { throw "Database seed failed." }
+}
+finally {
+    Remove-Item Env:INITIAL_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Item Env:INITIAL_ADMIN_EMAIL -ErrorAction SilentlyContinue
+    $adminPassword = ""
+}
 
 Write-Step "Checking supplied figure and brand assets"
 npm run verify:assets
@@ -129,5 +167,11 @@ if ($LASTEXITCODE -ne 0) { throw "Asset verification failed." }
 
 Write-Host "`nLumina setup is complete." -ForegroundColor Green
 Write-Host "Start it with: .\start.ps1"
-Write-Host "Demo account: demo@lumina.app / Welcome123!"
-Write-Host "Optional: add API_BIBLE_KEY or BIBLE_API_KEY to .env for licensed Bible versions and chapter audio."
+Write-Host "Portfolio demo: use the Explore the read-only demo button on the sign-in page."
+if (-not [string]::IsNullOrWhiteSpace($adminEmail)) {
+    Write-Host "Administrator created/reused for: $adminEmail. The bootstrap password was not saved in .env."
+}
+else {
+    Write-Host "Administrator bootstrap skipped. You can set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD temporarily and rerun npm run db:seed later."
+}
+Write-Host "Optional: configure the CLOUDINARY_* variables for uploads and API_BIBLE_KEY for licensed Bible versions/audio."
