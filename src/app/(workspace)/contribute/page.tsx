@@ -14,5 +14,16 @@ export default async function ContributePage() {
     orderBy: { updatedAt: "desc" },
     take: 30,
   });
-  return <div className="mx-auto max-w-4xl space-y-6"><Link href="/discover" className="inline-flex items-center gap-2 text-sm font-semibold text-brand"><ArrowLeft size={16}/>Back to Discover</Link><ContributorPanel status={user.contributorStatus} submissions={submissions.map((item) => ({ ...item, updatedAt: item.updatedAt.toISOString() }))}/></div>;
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <Link href="/discover" className="inline-flex items-center gap-2 text-sm font-semibold text-brand">
+        <ArrowLeft size={16} />
+        Back to Discover
+      </Link>
+      <ContributorPanel
+        status={user.contributorStatus}
+        submissions={submissions.map((item) => ({ ...item, updatedAt: item.updatedAt.toISOString() }))}
+      />
+    </div>
+  );
 }

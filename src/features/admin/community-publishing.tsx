@@ -2,10 +2,27 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { uploadObject } from "@/lib/client-upload";
-import { BarChart3, BellRing, BookOpen, CheckCircle2, ImagePlus, LoaderCircle, Lock, Megaphone, Pin, X } from "lucide-react";
-import { CategoryControls, ManagedPostList, OfficialPostPreview, type CommunityCategory, type ManagedPost } from "@/features/admin/community-publishing-sections";
+import {
+  BarChart3,
+  BellRing,
+  BookOpen,
+  CheckCircle2,
+  ImagePlus,
+  LoaderCircle,
+  Lock,
+  Megaphone,
+  Pin,
+  X,
+} from "lucide-react";
+import {
+  CategoryControls,
+  ManagedPostList,
+  OfficialPostPreview,
+  type CommunityCategory,
+  type ManagedPost,
+} from "@/features/admin/community-publishing-sections";
 
 async function jsonRequest(url: string, method: string, body: unknown) {
   const response = await fetch(url, {
@@ -29,6 +46,7 @@ export function CommunityPublishing({ posts, categories }: { posts: ManagedPost[
   const [pollEndsAt, setPollEndsAt] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const imagePreviewRef = useRef<string | null>(null);
   const [isPinned, setIsPinned] = useState(false);
   const [commentsLocked, setCommentsLocked] = useState(false);
   const [notifyUsers, setNotifyUsers] = useState(false);
@@ -36,18 +54,26 @@ export function CommunityPublishing({ posts, categories }: { posts: ManagedPost[
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (!image) {
-      setImagePreview(null);
-      return;
-    }
-    const preview = URL.createObjectURL(image);
-    setImagePreview(preview);
-    return () => URL.revokeObjectURL(preview);
-  }, [image]);
+    return () => {
+      if (imagePreviewRef.current) URL.revokeObjectURL(imagePreviewRef.current);
+    };
+  }, []);
+
+  function clearImagePreview() {
+    if (imagePreviewRef.current) URL.revokeObjectURL(imagePreviewRef.current);
+    imagePreviewRef.current = null;
+    setImagePreview(null);
+  }
 
   function chooseImage(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0] || null;
+    clearImagePreview();
     setImage(selected);
+    if (selected) {
+      const preview = URL.createObjectURL(selected);
+      imagePreviewRef.current = preview;
+      setImagePreview(preview);
+    }
     event.target.value = "";
   }
 
@@ -59,6 +85,7 @@ export function CommunityPublishing({ posts, categories }: { posts: ManagedPost[
     setShowScripture(false);
     setPollOptions(["", ""]);
     setPollEndsAt("");
+    clearImagePreview();
     setImage(null);
     setIsPinned(false);
     setCommentsLocked(false);
@@ -128,11 +155,15 @@ export function CommunityPublishing({ posts, categories }: { posts: ManagedPost[
     <div className="space-y-7">
       <section className="card p-6">
         <div className="flex items-start gap-3">
-          <span className="grid size-11 place-items-center rounded-xl bg-brandSoft text-brand"><Megaphone size={21} /></span>
+          <span className="grid size-11 place-items-center rounded-xl bg-brandSoft text-brand">
+            <Megaphone size={21} />
+          </span>
           <div>
             <p className="eyebrow">Official Community publishing</p>
             <h2 className="mt-2 text-2xl font-semibold">Publish as Lumina Admin</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">Compose an official post and preview how it will appear before publishing.</p>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Compose an official post and preview how it will appear before publishing.
+            </p>
           </div>
         </div>
 
@@ -150,13 +181,29 @@ export function CommunityPublishing({ posts, categories }: { posts: ManagedPost[
               </label>
               <label>
                 <span className="label">Title</span>
-                <input className="field" value={title} onChange={(event) => setTitle(event.target.value)} minLength={3} maxLength={140} required placeholder="A clear, useful headline" />
+                <input
+                  className="field"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  minLength={3}
+                  maxLength={140}
+                  required
+                  placeholder="A clear, useful headline"
+                />
               </label>
             </div>
 
             <label>
               <span className="label">Message</span>
-              <textarea className="field min-h-32" value={content} onChange={(event) => setContent(event.target.value)} minLength={2} maxLength={3000} required placeholder="Write the official Community post…" />
+              <textarea
+                className="field min-h-32"
+                value={content}
+                onChange={(event) => setContent(event.target.value)}
+                minLength={2}
+                maxLength={3000}
+                required
+                placeholder="Write the official Community post…"
+              />
             </label>
 
             <div>
@@ -164,12 +211,25 @@ export function CommunityPublishing({ posts, categories }: { posts: ManagedPost[
               <div className="flex flex-wrap gap-2">
                 <label className="btn-quiet cursor-pointer border border-line">
                   <ImagePlus size={17} /> Image
-                  <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} />
+                  <input
+                    className="sr-only"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={chooseImage}
+                  />
                 </label>
-                <button type="button" className={`btn-quiet border border-line ${showScripture ? "!bg-brandSoft !text-brand" : ""}`} onClick={() => setShowScripture((value) => !value)}>
+                <button
+                  type="button"
+                  className={`btn-quiet border border-line ${showScripture ? "!bg-brandSoft !text-brand" : ""}`}
+                  onClick={() => setShowScripture((value) => !value)}
+                >
                   <BookOpen size={17} /> Scripture
                 </button>
-                <button type="button" className={`btn-quiet border border-line ${type === "POLL" ? "!bg-brandSoft !text-brand" : ""}`} onClick={() => setType(type === "POLL" ? "ANNOUNCEMENT" : "POLL")}>
+                <button
+                  type="button"
+                  className={`btn-quiet border border-line ${type === "POLL" ? "!bg-brandSoft !text-brand" : ""}`}
+                  onClick={() => setType(type === "POLL" ? "ANNOUNCEMENT" : "POLL")}
+                >
                   <BarChart3 size={17} /> Poll
                 </button>
               </div>
@@ -177,15 +237,35 @@ export function CommunityPublishing({ posts, categories }: { posts: ManagedPost[
 
             {imagePreview ? (
               <div className="relative overflow-hidden rounded-2xl border border-line bg-paper">
-                <Image src={imagePreview} alt="Selected post image preview" width={1000} height={600} unoptimized className="max-h-72 w-full object-cover" />
-                <button type="button" aria-label="Remove image" className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-navigation text-white shadow" onClick={() => setImage(null)}><X size={17} /></button>
+                <Image
+                  src={imagePreview}
+                  alt="Selected post image preview"
+                  width={1000}
+                  height={600}
+                  unoptimized
+                  className="max-h-72 w-full object-cover"
+                />
+                <button
+                  type="button"
+                  aria-label="Remove image"
+                  className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-navigation text-white shadow"
+                  onClick={() => setImage(null)}
+                >
+                  <X size={17} />
+                </button>
               </div>
             ) : null}
 
             {showScripture ? (
               <label>
                 <span className="label">Scripture reference</span>
-                <input className="field" value={scriptureReference} onChange={(event) => setScriptureReference(event.target.value)} maxLength={80} placeholder="Romans 12:10" />
+                <input
+                  className="field"
+                  value={scriptureReference}
+                  onChange={(event) => setScriptureReference(event.target.value)}
+                  maxLength={80}
+                  placeholder="Romans 12:10"
+                />
               </label>
             ) : null}
 
@@ -193,40 +273,121 @@ export function CommunityPublishing({ posts, categories }: { posts: ManagedPost[
               <div className="space-y-3 rounded-2xl border border-line bg-paper p-4">
                 <div className="flex items-center justify-between gap-3">
                   <span className="label !mb-0">Poll choices</span>
-                  {pollOptions.length < 6 ? <button type="button" className="text-xs font-semibold text-brand" onClick={() => setPollOptions((items) => [...items, ""])}>+ Add choice</button> : null}
+                  {pollOptions.length < 6 ? (
+                    <button
+                      type="button"
+                      className="text-xs font-semibold text-brand"
+                      onClick={() => setPollOptions((items) => [...items, ""])}
+                    >
+                      + Add choice
+                    </button>
+                  ) : null}
                 </div>
                 {pollOptions.map((option, index) => (
                   <div key={index} className="flex gap-2">
-                    <input className="field" value={option} onChange={(event) => setPollOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} maxLength={120} required={index < 2} placeholder={`Choice ${index + 1}`} />
-                    {pollOptions.length > 2 ? <button type="button" aria-label={`Remove choice ${index + 1}`} className="btn-quiet border border-line" onClick={() => setPollOptions((items) => items.filter((_, itemIndex) => itemIndex !== index))}><X size={16} /></button> : null}
+                    <input
+                      className="field"
+                      value={option}
+                      onChange={(event) =>
+                        setPollOptions((items) =>
+                          items.map((item, itemIndex) => (itemIndex === index ? event.target.value : item)),
+                        )
+                      }
+                      maxLength={120}
+                      required={index < 2}
+                      placeholder={`Choice ${index + 1}`}
+                    />
+                    {pollOptions.length > 2 ? (
+                      <button
+                        type="button"
+                        aria-label={`Remove choice ${index + 1}`}
+                        className="btn-quiet border border-line"
+                        onClick={() => setPollOptions((items) => items.filter((_, itemIndex) => itemIndex !== index))}
+                      >
+                        <X size={16} />
+                      </button>
+                    ) : null}
                   </div>
                 ))}
                 <label>
-                  <span className="label">Poll closes <span className="font-normal text-muted">(optional)</span></span>
-                  <input type="datetime-local" className="field" value={pollEndsAt} onChange={(event) => setPollEndsAt(event.target.value)} />
+                  <span className="label">
+                    Poll closes <span className="font-normal text-muted">(optional)</span>
+                  </span>
+                  <input
+                    type="datetime-local"
+                    className="field"
+                    value={pollEndsAt}
+                    onChange={(event) => setPollEndsAt(event.target.value)}
+                  />
                 </label>
               </div>
             ) : null}
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <label className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 text-sm font-semibold"><input checked={isPinned} onChange={(event) => setIsPinned(event.target.checked)} type="checkbox" className="size-4 accent-[var(--brand)]" /><Pin size={16} />Pin in feed</label>
-              <label className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 text-sm font-semibold"><input checked={commentsLocked} onChange={(event) => setCommentsLocked(event.target.checked)} type="checkbox" className="size-4 accent-[var(--brand)]" /><Lock size={16} />Close comments</label>
-              <label className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 text-sm font-semibold"><input checked={notifyUsers} onChange={(event) => setNotifyUsers(event.target.checked)} type="checkbox" className="size-4 accent-[var(--brand)]" /><BellRing size={16} />Notify users</label>
+              <label className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 text-sm font-semibold">
+                <input
+                  checked={isPinned}
+                  onChange={(event) => setIsPinned(event.target.checked)}
+                  type="checkbox"
+                  className="size-4 accent-[var(--brand)]"
+                />
+                <Pin size={16} />
+                Pin in feed
+              </label>
+              <label className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 text-sm font-semibold">
+                <input
+                  checked={commentsLocked}
+                  onChange={(event) => setCommentsLocked(event.target.checked)}
+                  type="checkbox"
+                  className="size-4 accent-[var(--brand)]"
+                />
+                <Lock size={16} />
+                Close comments
+              </label>
+              <label className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 text-sm font-semibold">
+                <input
+                  checked={notifyUsers}
+                  onChange={(event) => setNotifyUsers(event.target.checked)}
+                  type="checkbox"
+                  className="size-4 accent-[var(--brand)]"
+                />
+                <BellRing size={16} />
+                Notify users
+              </label>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <button className="btn-primary" disabled={busy}>{busy ? <LoaderCircle className="animate-spin" size={17} /> : <CheckCircle2 size={17} />}Publish to Community</button>
-              {message ? <p className="text-sm text-muted" role="status">{message}</p> : null}
+              <button className="btn-primary" disabled={busy}>
+                {busy ? <LoaderCircle className="animate-spin" size={17} /> : <CheckCircle2 size={17} />}Publish to
+                Community
+              </button>
+              {message ? (
+                <p className="text-sm text-muted" role="status">
+                  {message}
+                </p>
+              ) : null}
             </div>
           </form>
 
-          <OfficialPostPreview type={type} title={title} content={content} showScripture={showScripture} scriptureReference={scriptureReference} imagePreview={imagePreview} pollOptions={pollOptions} />
+          <OfficialPostPreview
+            type={type}
+            title={title}
+            content={content}
+            showScripture={showScripture}
+            scriptureReference={scriptureReference}
+            imagePreview={imagePreview}
+            pollOptions={pollOptions}
+          />
         </div>
       </section>
 
       <ManagedPostList posts={posts} busy={busy} onControl={(id, body) => void control(id, body)} />
 
-      <CategoryControls categories={categories} busy={busy} onToggle={(id, isActive) => void toggleCategory(id, isActive)} />
+      <CategoryControls
+        categories={categories}
+        busy={busy}
+        onToggle={(id, isActive) => void toggleCategory(id, isActive)}
+      />
     </div>
   );
 }

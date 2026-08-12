@@ -21,10 +21,7 @@ const readOnlyDefaults = {
 export default async function SettingsPage() {
   const user = await requireUser();
   const settings =
-    user.settings ||
-    (user.isDemo
-      ? readOnlyDefaults
-      : await prisma.userSettings.create({ data: { userId: user.id } }));
+    user.settings || (user.isDemo ? readOnlyDefaults : await prisma.userSettings.create({ data: { userId: user.id } }));
   const goals = await prisma.readingGoal.findMany({
     where: { userId: user.id, active: true },
     orderBy: { createdAt: "asc" },

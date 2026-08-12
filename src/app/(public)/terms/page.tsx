@@ -7,9 +7,9 @@ export default function TermsPage() {
   return (
     <LegalPage eyebrow="Using Lumina" title="Terms of Use" lastUpdated="August 12, 2026">
       <p>
-        These Terms of Use govern access to Lumina. By creating an account or using the service, you agree to use
-        Lumina responsibly and in accordance with these terms, the Community Guidelines, and the rights of third-party
-        content providers. If you do not agree, do not use the service.
+        These Terms of Use govern access to Lumina. By creating an account or using the service, you agree to use Lumina
+        responsibly and in accordance with these terms, the Community Guidelines, and the rights of third-party content
+        providers. If you do not agree, do not use the service.
       </p>
 
       <h2>1. Purpose of Lumina</h2>
@@ -23,8 +23,8 @@ export default function TermsPage() {
       <p>
         You are responsible for providing accurate account information, safeguarding your password and devices, and
         activity performed through your account. Do not share access in a way that bypasses account restrictions or
-        impersonates another person. Lumina may restrict or deactivate accounts when necessary to protect users,
-        enforce these terms, respond to abuse, or maintain service integrity.
+        impersonates another person. Lumina may restrict or deactivate accounts when necessary to protect users, enforce
+        these terms, respond to abuse, or maintain service integrity.
       </p>
 
       <h2>3. Scripture text, audio, and third-party resources</h2>
@@ -42,9 +42,9 @@ export default function TermsPage() {
 
       <h2>4. Community conduct</h2>
       <p>
-        Community features are for thoughtful discussion, encouragement, prayer, and Scripture-related interaction.
-        You must not use Lumina to harass, threaten, exploit, deceive, dox, impersonate, distribute unlawful or
-        infringing material, evade moderation, or expose another person’s private information without permission.
+        Community features are for thoughtful discussion, encouragement, prayer, and Scripture-related interaction. You
+        must not use Lumina to harass, threaten, exploit, deceive, dox, impersonate, distribute unlawful or infringing
+        material, evade moderation, or expose another person’s private information without permission.
       </p>
       <p>
         Community visibility controls are part of the service, but users remain responsible for what they choose to
@@ -55,25 +55,24 @@ export default function TermsPage() {
       <p>
         You retain responsibility for content you create or upload. By posting content to a shared area of Lumina, you
         grant Lumina the limited permission needed to store, process, display, transmit, moderate, and reproduce that
-        content within the service according to your selected visibility and the operation of features such as
-        comments, reposts, moderation, and reports. This permission exists only as needed to operate and protect the
-        service and does not transfer ownership of your original content to Lumina.
+        content within the service according to your selected visibility and the operation of features such as comments,
+        reposts, moderation, and reports. This permission exists only as needed to operate and protect the service and
+        does not transfer ownership of your original content to Lumina.
       </p>
 
       <h2>6. Moderation</h2>
       <p>
         Lumina may review reports and take actions such as limiting participation, unpublishing content, closing
         replies, suspending Community access, or deactivating an account. Automated or manual moderation can make
-        mistakes. Where the application provides an appeal mechanism, eligible users may request review of a
-        moderation decision.
+        mistakes. Where the application provides an appeal mechanism, eligible users may request review of a moderation
+        decision.
       </p>
 
       <h2>7. Ask Lumina and generated study assistance</h2>
       <p>
         AI-generated explanations can be incomplete, inaccurate, or reflect disputed interpretations. They are not
         Scripture, revelation, pastoral direction, or an authoritative statement of doctrine. Verify important claims
-        against Scripture and trusted human teachers. Do not rely on Ask Lumina for emergencies or professional
-        advice.
+        against Scripture and trusted human teachers. Do not rely on Ask Lumina for emergencies or professional advice.
       </p>
 
       <h2>8. Acceptable technical use</h2>
@@ -86,33 +85,33 @@ export default function TermsPage() {
       <h2>9. Availability and changes</h2>
       <p>
         Lumina may change, suspend, limit, or discontinue features, integrations, Bible versions, audio sources, or
-        external services. Availability can also be affected by hosting limits, maintenance, provider outages,
-        licensing changes, and technical failures. The service is provided on an “as available” basis to the extent
-        permitted by applicable law.
+        external services. Availability can also be affected by hosting limits, maintenance, provider outages, licensing
+        changes, and technical failures. The service is provided on an “as available” basis to the extent permitted by
+        applicable law.
       </p>
 
       <h2>10. Intellectual property</h2>
       <p>
         Lumina’s original application code, interface, branding, and original materials are protected by applicable
-        intellectual-property rules except where an open-source license states otherwise. Third-party names,
-        Scripture translations, logos, media, and linked resources remain the property of their respective owners.
-        See <Link href="/copyright">Bible translations and copyright</Link> for additional attribution information.
+        intellectual-property rules except where an open-source license states otherwise. Third-party names, Scripture
+        translations, logos, media, and linked resources remain the property of their respective owners. See{" "}
+        <Link href="/copyright">Bible translations and copyright</Link> for additional attribution information.
       </p>
 
       <h2>11. Limitation and disclaimer</h2>
       <p>
         To the extent permitted by applicable law, Lumina is provided without a guarantee that every feature will be
         uninterrupted, error-free, complete, or suitable for every purpose. You are responsible for maintaining
-        appropriate copies of information that is important to you and for evaluating study, Community, and
-        third-party content before relying on it.
+        appropriate copies of information that is important to you and for evaluating study, Community, and third-party
+        content before relying on it.
       </p>
 
       <h2>12. Privacy and updates to these terms</h2>
       <p>
-        Use of personal information is described in the <Link href="/privacy">Privacy Policy</Link>. These terms may
-        be revised as Lumina changes. The “Last updated” date identifies the current version. Continued use after a
-        published update constitutes acceptance where permitted by law; if you do not accept an update, stop using
-        the service.
+        Use of personal information is described in the <Link href="/privacy">Privacy Policy</Link>. These terms may be
+        revised as Lumina changes. The “Last updated” date identifies the current version. Continued use after a
+        published update constitutes acceptance where permitted by law; if you do not accept an update, stop using the
+        service.
       </p>
     </LegalPage>
   );

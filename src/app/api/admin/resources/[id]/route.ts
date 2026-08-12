@@ -8,14 +8,20 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const admin = await apiAdmin();
   if (!admin) return NextResponse.json({ message: "Administrator access required." }, { status: 403 });
   const { id } = await params;
-  const existing = await prisma.christianResource.findUnique({ where: { id }, select: { id: true, publishedAt: true, coverStorageName: true, coverContentType: true } });
+  const existing = await prisma.christianResource.findUnique({
+    where: { id },
+    select: { id: true, publishedAt: true, coverStorageName: true, coverContentType: true },
+  });
   if (!existing) return NextResponse.json({ message: "Resource not found." }, { status: 404 });
   const parsed = await parseResourceForm(await request.formData());
   if ("error" in parsed) return NextResponse.json({ message: parsed.error }, { status: 400 });
   try {
     await verifyResourceCover(parsed.cover, admin.id);
   } catch (error) {
-    return NextResponse.json({ message: error instanceof Error ? error.message : "The cover upload could not be verified." }, { status: 400 });
+    return NextResponse.json(
+      { message: error instanceof Error ? error.message : "The cover upload could not be verified." },
+      { status: 400 },
+    );
   }
   const { removeCover, ...fields } = parsed.data;
   await prisma.christianResource.update({
@@ -28,8 +34,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       publishedAt: fields.status === "PUBLISHED" ? existing.publishedAt || new Date() : null,
     },
   });
-  const replaced = parsed.cover && existing.coverStorageName && existing.coverStorageName !== parsed.cover.coverStorageName;
-  if ((removeCover || replaced) && existing.coverStorageName) await deleteStoredObject(existing.coverStorageName, existing.coverContentType).catch(() => undefined);
+  const replaced =
+    parsed.cover && existing.coverStorageName && existing.coverStorageName !== parsed.cover.coverStorageName;
+  if ((removeCover || replaced) && existing.coverStorageName)
+    await deleteStoredObject(existing.coverStorageName, existing.coverContentType).catch(() => undefined);
   return NextResponse.json({ ok: true, id });
 }
 
@@ -37,8 +45,12 @@ export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id:
   const admin = await apiAdmin();
   if (!admin) return NextResponse.json({ message: "Administrator access required." }, { status: 403 });
   const { id } = await params;
-  const existing = await prisma.christianResource.findUnique({ where: { id }, select: { coverStorageName: true, coverContentType: true } });
+  const existing = await prisma.christianResource.findUnique({
+    where: { id },
+    select: { coverStorageName: true, coverContentType: true },
+  });
   await prisma.christianResource.delete({ where: { id } }).catch(() => null);
-  if (existing?.coverStorageName) await deleteStoredObject(existing.coverStorageName, existing.coverContentType).catch(() => undefined);
+  if (existing?.coverStorageName)
+    await deleteStoredObject(existing.coverStorageName, existing.coverContentType).catch(() => undefined);
   return NextResponse.json({ ok: true });
 }

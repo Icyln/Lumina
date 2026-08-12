@@ -11,9 +11,13 @@ export async function POST(request: NextRequest) {
   try {
     await verifyResourceCover(parsed.cover, admin.id);
   } catch (error) {
-    return NextResponse.json({ message: error instanceof Error ? error.message : "The cover upload could not be verified." }, { status: 400 });
+    return NextResponse.json(
+      { message: error instanceof Error ? error.message : "The cover upload could not be verified." },
+      { status: 400 },
+    );
   }
-  const { removeCover: _, ...fields } = parsed.data;
+  const { removeCover, ...fields } = parsed.data;
+  void removeCover;
   const resource = await prisma.christianResource.create({
     data: {
       ...fields,

@@ -3,17 +3,30 @@ const privateHost = /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2
 export function safeExternalUrl(value: string) {
   try {
     const url = new URL(value);
-    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || privateHost.test(url.hostname)) return null;
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || privateHost.test(url.hostname))
+      return null;
     return url.toString();
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 export function slugify(value: string) {
-  return value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 70) || "resource";
+  return (
+    value
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "")
+      .slice(0, 70) || "resource"
+  );
 }
 
 export function resourceTypeLabel(type: string) {
-  return type.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return type
+    .toLowerCase()
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 export function normalizeResourceThumbnailUrl(value?: string | null) {
@@ -50,7 +63,8 @@ export function isAllowedThumbnailHost(value: string, source: string) {
   if (!safe) return false;
   const host = new URL(safe).hostname.toLowerCase();
   if (source === "BIBLEPROJECT") return host === "ik.imagekit.io" || host.endsWith(".bibleproject.com");
-  if (source === "GLORY_TO_GOD") return host === "glorytogod.org" || host === "data.glorytogod.org" || host.endsWith(".glorytogod.org");
+  if (source === "GLORY_TO_GOD")
+    return host === "glorytogod.org" || host === "data.glorytogod.org" || host.endsWith(".glorytogod.org");
   return true;
 }
 
@@ -59,7 +73,12 @@ export function resourceEmbedUrl(value: string) {
   if (!safe) return null;
   const url = new URL(safe);
   if (["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname)) {
-    const id = url.pathname === "/watch" ? url.searchParams.get("v") : url.pathname.startsWith("/shorts/") ? url.pathname.split("/")[2] : null;
+    const id =
+      url.pathname === "/watch"
+        ? url.searchParams.get("v")
+        : url.pathname.startsWith("/shorts/")
+          ? url.pathname.split("/")[2]
+          : null;
     if (id && /^[\w-]{6,20}$/.test(id)) return { kind: "YouTube", url: `https://www.youtube-nocookie.com/embed/${id}` };
   }
   if (url.hostname === "youtu.be") {

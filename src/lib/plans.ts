@@ -14,7 +14,8 @@ export async function getActivePlan(userId: string) {
 
   const completedIds = new Set(active.completedDays.filter((item) => item.completedAt).map((item) => item.planDayId));
   const completion = completedIds.size;
-  const day = active.plan.days.find((item) => !completedIds.has(item.id)) ?? active.plan.days.at(-1) ?? active.plan.days[0];
+  const day =
+    active.plan.days.find((item) => !completedIds.has(item.id)) ?? active.plan.days.at(-1) ?? active.plan.days[0];
   const remainingDays = Math.max(0, active.plan.durationDays - completion);
   const adjustedTargetDate = addDays(new Date(), Math.max(0, remainingDays - 1));
 

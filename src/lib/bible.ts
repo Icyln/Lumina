@@ -56,14 +56,29 @@ const normalizedBibleLabel = (value: { name: string; abbreviation?: string; abbr
 function matchingAudioId(version: ApiBibleVersion, audio: ApiAudioBible[]) {
   const nested = version.audioBibles?.[0]?.id;
   if (nested) return nested;
-  const exactDbl = audio.find((item) => (version.dblId && (item.dblId === version.dblId || item.relatedDbl === version.dblId)) || (version.relatedDbl && (item.dblId === version.relatedDbl || item.relatedDbl === version.relatedDbl)));
+  const exactDbl = audio.find(
+    (item) =>
+      (version.dblId && (item.dblId === version.dblId || item.relatedDbl === version.dblId)) ||
+      (version.relatedDbl && (item.dblId === version.relatedDbl || item.relatedDbl === version.relatedDbl)),
+  );
   if (exactDbl) return exactDbl.id;
   const label = normalizedBibleLabel(version);
-  const abbreviation = (version.abbreviationLocal || version.abbreviation || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const abbreviation = (version.abbreviationLocal || version.abbreviation || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
   return audio.find((item) => {
     const audioLabel = normalizedBibleLabel(item);
-    const audioAbbreviation = (item.abbreviationLocal || item.abbreviation || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (abbreviation && audioAbbreviation && (abbreviation === audioAbbreviation || audioAbbreviation.startsWith(abbreviation) || abbreviation.startsWith(audioAbbreviation))) return true;
+    const audioAbbreviation = (item.abbreviationLocal || item.abbreviation || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+    if (
+      abbreviation &&
+      audioAbbreviation &&
+      (abbreviation === audioAbbreviation ||
+        audioAbbreviation.startsWith(abbreviation) ||
+        abbreviation.startsWith(audioAbbreviation))
+    )
+      return true;
     return (label.includes("worldenglishbible") && audioLabel.includes("worldenglishbible")) || label === audioLabel;
   })?.id;
 }
@@ -73,10 +88,16 @@ export async function getBibleVersions(): Promise<BibleVersion[]> {
   if (!key) return [fallbackVersion];
 
   const [response, audioBibles] = await Promise.all([
-    fetch(`${API_BIBLE_BASE}/bibles?language=eng&include-full-details=true`, { headers: { "api-key": key }, next: { revalidate: 60 * 60 * 12 } }),
+    fetch(`${API_BIBLE_BASE}/bibles?language=eng&include-full-details=true`, {
+      headers: { "api-key": key },
+      next: { revalidate: 60 * 60 * 12 },
+    }),
     getApiAudioBibles(key),
   ]);
-  if (!response.ok) throw new Error(`API.Bible rejected the version request (${response.status}). Check the key and translation access.`);
+  if (!response.ok)
+    throw new Error(
+      `API.Bible rejected the version request (${response.status}). Check the key and translation access.`,
+    );
 
   const payload = (await response.json()) as { data?: ApiBibleVersion[] };
   const priority = (version: ApiBibleVersion) => {
@@ -193,11 +214,19 @@ export async function getBibleChapter(book: string, chapter: number, versionId =
     "include-chapter-numbers": "false",
     "include-verse-numbers": "true",
   });
-  const response = await fetch(`${API_BIBLE_BASE}/bibles/${encodeURIComponent(versionId)}/chapters/${bookId}.${chapter}?${query}`, {
-    headers: { "api-key": key },
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error(response.status === 403 ? "This translation is not licensed for the configured API.Bible account." : "This chapter could not be loaded from API.Bible.");
+  const response = await fetch(
+    `${API_BIBLE_BASE}/bibles/${encodeURIComponent(versionId)}/chapters/${bookId}.${chapter}?${query}`,
+    {
+      headers: { "api-key": key },
+      cache: "no-store",
+    },
+  );
+  if (!response.ok)
+    throw new Error(
+      response.status === 403
+        ? "This translation is not licensed for the configured API.Bible account."
+        : "This chapter could not be loaded from API.Bible.",
+    );
 
   const payload = (await response.json()) as {
     data?: { reference?: string; content?: unknown; copyright?: string };

@@ -38,25 +38,25 @@ export async function POST(request: NextRequest) {
   if (parsed.data.purpose === "PROFILE_PHOTO" && actor.role !== "USER") {
     return NextResponse.json({ message: "Profile uploads are available to user accounts only." }, { status: 403 });
   }
-  if (
-    parsed.data.purpose === "RESOURCE_COVER" &&
-    actor.role !== "ADMIN" &&
-    actor.contributorStatus !== "APPROVED"
-  ) {
+  if (parsed.data.purpose === "RESOURCE_COVER" && actor.role !== "ADMIN" && actor.contributorStatus !== "APPROVED") {
     return NextResponse.json({ message: "Contributor permission is required for resource uploads." }, { status: 403 });
   }
 
-  const scope = parsed.data.purpose === "COMMUNITY_MEDIA"
-    ? "community"
-    : parsed.data.purpose === "PROFILE_PHOTO"
-      ? "profile"
-      : "resource-covers";
+  const scope =
+    parsed.data.purpose === "COMMUNITY_MEDIA"
+      ? "community"
+      : parsed.data.purpose === "PROFILE_PHOTO"
+        ? "profile"
+        : "resource-covers";
   const storageName = `${scope}/${actor.id}/${randomUUID()}`;
 
   try {
     const authorization = await createObjectUploadAuthorization(storageName, parsed.data.contentType);
     return NextResponse.json({ ...authorization, storageName });
   } catch (error) {
-    return NextResponse.json({ message: error instanceof Error ? error.message : "Media storage is unavailable." }, { status: 503 });
+    return NextResponse.json(
+      { message: error instanceof Error ? error.message : "Media storage is unavailable." },
+      { status: 503 },
+    );
   }
 }

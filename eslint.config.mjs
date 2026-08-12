@@ -10,11 +10,5 @@ export default defineConfig([
       "@next/next/no-img-element": "off",
     },
   },
-  globalIgnores([
-    ".next/**",
-    "src/generated/**",
-    "coverage/**",
-    "playwright-report/**",
-    "test-results/**",
-  ]),
+  globalIgnores([".next/**", "src/generated/**", "coverage/**", "playwright-report/**", "test-results/**"]),
 ]);

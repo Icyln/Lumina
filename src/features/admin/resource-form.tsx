@@ -1,23 +1,10 @@
 "use client";
 
-import {
-  Archive,
-  ExternalLink,
-  Eye,
-  ImageIcon,
-  ImagePlus,
-  LoaderCircle,
-  Save,
-  Trash2,
-} from "lucide-react";
+import { Archive, ExternalLink, Eye, ImageIcon, ImagePlus, LoaderCircle, Save, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { uploadObject } from "@/lib/client-upload";
-import {
-  normalizeResourceThumbnailUrl,
-  resourceSourceLabel,
-  resourceTypeLabel,
-} from "@/lib/resources";
+import { normalizeResourceThumbnailUrl, resourceSourceLabel, resourceTypeLabel } from "@/lib/resources";
 
 type FormResource = {
   id: string;
@@ -83,9 +70,7 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
     () =>
       coverPreview ||
       normalizeResourceThumbnailUrl(values.thumbnailUrl) ||
-      (resource?.hasCover && !values.removeCover
-        ? `/api/discover/resources/${resource.id}/cover`
-        : ""),
+      (resource?.hasCover && !values.removeCover ? `/api/discover/resources/${resource.id}/cover` : ""),
     [coverPreview, resource, values.removeCover, values.thumbnailUrl],
   );
 
@@ -94,9 +79,7 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
       ...current,
       type,
       source: type === "BOOK" ? "GLORY_TO_GOD" : "BIBLEPROJECT",
-      creator:
-        current.creator ||
-        (type === "BOOK" ? "Rev. Dr. Randy C. Brodhagen" : "BibleProject Team"),
+      creator: current.creator || (type === "BOOK" ? "Rev. Dr. Randy C. Brodhagen" : "BibleProject Team"),
     }));
   }
 
@@ -119,13 +102,10 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
       }
       form.delete("cover");
 
-      const response = await fetch(
-        resource ? `/api/admin/resources/${resource.id}` : "/api/admin/resources",
-        {
-          method: resource ? "PATCH" : "POST",
-          body: form,
-        },
-      );
+      const response = await fetch(resource ? `/api/admin/resources/${resource.id}` : "/api/admin/resources", {
+        method: resource ? "PATCH" : "POST",
+        body: form,
+      });
       const json = await response.json().catch(() => ({}));
 
       if (!response.ok) {
@@ -144,10 +124,7 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
   }
 
   async function remove() {
-    if (
-      !resource ||
-      !window.confirm("Permanently delete this resource and remove it from every saved list?")
-    ) {
+    if (!resource || !window.confirm("Permanently delete this resource and remove it from every saved list?")) {
       return;
     }
 
@@ -169,15 +146,9 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="eyebrow">Resource details</p>
-            <h2 className="mt-2 text-2xl font-semibold">
-              {resource ? "Edit content" : "Create content"}
-            </h2>
+            <h2 className="mt-2 text-2xl font-semibold">{resource ? "Edit content" : "Create content"}</h2>
           </div>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => setPreviewOpen((value) => !value)}
-          >
+          <button type="button" className="btn-secondary" onClick={() => setPreviewOpen((value) => !value)}>
             <Eye size={17} />
             {previewOpen ? "Hide preview" : "Show preview"}
           </button>
@@ -309,9 +280,7 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
               value={values.externalUrl}
               onChange={(event) => set("externalUrl", event.target.value)}
               placeholder={
-                values.type === "BOOK"
-                  ? "https://glorytogod.org/?gtg_download=…"
-                  : "https://bibleproject.com/videos/…"
+                values.type === "BOOK" ? "https://glorytogod.org/?gtg_download=…" : "https://bibleproject.com/videos/…"
               }
               required
             />
@@ -330,11 +299,7 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
               type="url"
               value={values.sourcePageUrl}
               onChange={(event) => set("sourcePageUrl", event.target.value)}
-              placeholder={
-                values.type === "BOOK"
-                  ? "https://glorytogod.org/books/"
-                  : "https://bibleproject.com/…"
-              }
+              placeholder={values.type === "BOOK" ? "https://glorytogod.org/books/" : "https://bibleproject.com/…"}
             />
           </label>
 
@@ -346,15 +311,10 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
               type="url"
               value={values.thumbnailUrl}
               onChange={(event) => set("thumbnailUrl", event.target.value)}
-              placeholder={
-                values.type === "BOOK"
-                  ? "https://glorytogod.org/…/cover.jpg"
-                  : "https://ik.imagekit.io/…"
-              }
+              placeholder={values.type === "BOOK" ? "https://glorytogod.org/…/cover.jpg" : "https://ik.imagekit.io/…"}
             />
             <span className="mt-2 block text-xs text-muted">
-              Use publisher-hosted imagery. Lumina displays it remotely and falls back safely if it
-              becomes unavailable.
+              Use publisher-hosted imagery. Lumina displays it remotely and falls back safely if it becomes unavailable.
             </span>
           </label>
 
@@ -464,7 +424,6 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
                 <ImagePlus size={18} />
                 Customized Cover
               </span>
-              
             </label>
             <input
               id="resource-cover-file"
@@ -497,21 +456,14 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
         </div>
 
         {message ? (
-          <div
-            className="mt-5 rounded-xl border border-line bg-parchment px-4 py-3 text-sm"
-            role="status"
-          >
+          <div className="mt-5 rounded-xl border border-line bg-parchment px-4 py-3 text-sm" role="status">
             {message}
           </div>
         ) : null}
 
         <div className="mt-6 flex flex-wrap gap-3">
           <button className="btn-primary" disabled={Boolean(busy)}>
-            {busy === "save" ? (
-              <LoaderCircle className="animate-spin" size={17} />
-            ) : (
-              <Save size={17} />
-            )}
+            {busy === "save" ? <LoaderCircle className="animate-spin" size={17} /> : <Save size={17} />}
             Save resource
           </button>
           {resource ? (
@@ -521,11 +473,7 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
               disabled={Boolean(busy)}
               onClick={() => void remove()}
             >
-              {busy === "delete" ? (
-                <LoaderCircle className="animate-spin" size={17} />
-              ) : (
-                <Trash2 size={17} />
-              )}
+              {busy === "delete" ? <LoaderCircle className="animate-spin" size={17} /> : <Trash2 size={17} />}
               Delete permanently
             </button>
           ) : null}
@@ -547,7 +495,6 @@ export function ResourceForm({ resource }: { resource?: FormResource }) {
           >
             {previewCover ? (
               // Local object URLs cannot be optimized by next/image.
-              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={previewCover}
                 alt="Thumbnail preview"

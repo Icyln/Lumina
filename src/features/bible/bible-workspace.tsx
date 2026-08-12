@@ -46,10 +46,15 @@ export function BibleWorkspace({
       ) : null}
       {!reader.online ? (
         <div className="mb-5 rounded-xl border border-gold bg-goldSoft px-4 py-3 text-sm text-ink" role="status">
-          <strong>You’re offline.</strong> Saved progress remains on this device, but new chapters and audio need a connection.
+          <strong>You’re offline.</strong> Saved progress remains on this device, but new chapters and audio need a
+          connection.
         </div>
       ) : null}
-      {reader.message ? <div className="mb-5 rounded-xl border border-brand bg-paper px-4 py-3 text-sm text-brand">{reader.message}</div> : null}
+      {reader.message ? (
+        <div className="mb-5 rounded-xl border border-brand bg-paper px-4 py-3 text-sm text-brand">
+          {reader.message}
+        </div>
+      ) : null}
 
       <div className={cn("grid gap-5", reader.panelOpen ? "xl:grid-cols-[minmax(0,1fr)_350px]" : "grid-cols-1")}>
         <BibleReaderArticle
@@ -98,10 +103,18 @@ export function BibleWorkspace({
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-3">
-        <button className="btn-secondary" disabled={!reader.previous} onClick={() => reader.previous && void reader.navigate(reader.previous.book, reader.previous.chapter)}>
+        <button
+          className="btn-secondary"
+          disabled={!reader.previous}
+          onClick={() => reader.previous && void reader.navigate(reader.previous.book, reader.previous.chapter)}
+        >
           <ArrowLeft size={18} /> Previous
         </button>
-        <button className="btn-primary" disabled={!reader.next} onClick={() => reader.next && void reader.navigate(reader.next.book, reader.next.chapter)}>
+        <button
+          className="btn-primary"
+          disabled={!reader.next}
+          onClick={() => reader.next && void reader.navigate(reader.next.book, reader.next.chapter)}
+        >
           Next chapter <ArrowRight size={18} />
         </button>
       </div>

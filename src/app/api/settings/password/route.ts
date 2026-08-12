@@ -5,11 +5,13 @@ import { apiUser } from "@/lib/auth";
 import { demoWriteGuard } from "@/lib/demo-mode";
 import { prisma } from "@/lib/prisma";
 
-const schema = z.object({
-  currentPassword: z.string().min(8),
-  newPassword: z.string().min(8).max(128),
-  confirmPassword: z.string(),
-}).refine((data) => data.newPassword === data.confirmPassword, { message: "New passwords do not match." });
+const schema = z
+  .object({
+    currentPassword: z.string().min(8),
+    newPassword: z.string().min(8).max(128),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, { message: "New passwords do not match." });
 
 export async function POST(request: NextRequest) {
   const user = await apiUser();

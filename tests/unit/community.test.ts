@@ -13,15 +13,33 @@ describe("community permissions and privacy", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("requires guideline acceptance before writing", () => {
-    expect(communityWriteAccess({ communityStatus: "ACTIVE", communitySuspendedUntil: null, communityGuidelinesAcceptedAt: null }).allowed).toBe(false);
+    expect(
+      communityWriteAccess({
+        communityStatus: "ACTIVE",
+        communitySuspendedUntil: null,
+        communityGuidelinesAcceptedAt: null,
+      }).allowed,
+    ).toBe(false);
   });
 
   it("blocks banned accounts", () => {
-    expect(communityWriteAccess({ communityStatus: "BANNED", communitySuspendedUntil: null, communityGuidelinesAcceptedAt: new Date() }).allowed).toBe(false);
+    expect(
+      communityWriteAccess({
+        communityStatus: "BANNED",
+        communitySuspendedUntil: null,
+        communityGuidelinesAcceptedAt: new Date(),
+      }).allowed,
+    ).toBe(false);
   });
 
   it("allows an expired suspension", () => {
-    expect(communityWriteAccess({ communityStatus: "SUSPENDED", communitySuspendedUntil: new Date(Date.now() - 1000), communityGuidelinesAcceptedAt: new Date() }).allowed).toBe(true);
+    expect(
+      communityWriteAccess({
+        communityStatus: "SUSPENDED",
+        communitySuspendedUntil: new Date(Date.now() - 1000),
+        communityGuidelinesAcceptedAt: new Date(),
+      }).allowed,
+    ).toBe(true);
   });
 
   it("queues link-heavy content for review", () => {
@@ -31,7 +49,6 @@ describe("community permissions and privacy", () => {
   it("keeps ordinary reflection text visible", () => {
     expect(screenCommunityText("A thoughtful reflection about today's reading.")).toBe("VISIBLE");
   });
-
 
   it("treats a block in either direction as a mutual privacy boundary", async () => {
     prismaMock.communityBlock.findFirst.mockResolvedValue({ id: "block-1" });

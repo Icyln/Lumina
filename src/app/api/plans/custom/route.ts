@@ -17,18 +17,28 @@ const schema = z.object({
 });
 
 function slugify(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 55) || "custom-plan";
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "")
+      .slice(0, 55) || "custom-plan"
+  );
 }
 
 export async function POST(request: NextRequest) {
-  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
+  const user = await apiUser();
+  const demoBlocked = demoWriteGuard(user);
+  if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const parsed = schema.safeParse(await request.json());
   if (!parsed.success) return NextResponse.json({ message: "Check the plan details." }, { status: 400 });
   const data = parsed.data;
-  if (!bibleBooks.some(([name]) => name === data.book)) return NextResponse.json({ message: "Choose a Bible book from the list." }, { status: 400 });
+  if (!bibleBooks.some(([name]) => name === data.book))
+    return NextResponse.json({ message: "Choose a Bible book from the list." }, { status: 400 });
   const maximum = chapterCountByBook[data.book];
-  if (data.startChapter > data.endChapter || data.endChapter > maximum) return NextResponse.json({ message: `Choose chapters between 1 and ${maximum}.` }, { status: 400 });
+  if (data.startChapter > data.endChapter || data.endChapter > maximum)
+    return NextResponse.json({ message: `Choose chapters between 1 and ${maximum}.` }, { status: 400 });
 
   const dayCount = Math.ceil((data.endChapter - data.startChapter + 1) / data.chaptersPerDay);
   const slug = `${slugify(data.title)}-${user.id.slice(-5)}-${Date.now().toString(36)}`;
@@ -37,7 +47,8 @@ export async function POST(request: NextRequest) {
     const chapterEnd = Math.min(data.endChapter, chapterStart + data.chaptersPerDay - 1);
     return {
       dayNumber: index + 1,
-      title: chapterStart === chapterEnd ? `${data.book} ${chapterStart}` : `${data.book} ${chapterStart}–${chapterEnd}`,
+      title:
+        chapterStart === chapterEnd ? `${data.book} ${chapterStart}` : `${data.book} ${chapterStart}–${chapterEnd}`,
       book: data.book,
       chapterStart,
       chapterEnd,

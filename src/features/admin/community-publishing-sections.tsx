@@ -86,7 +86,10 @@ export function OfficialPostPreview({
           <div className="space-y-2 border-t border-line p-5">
             {pollOptions.filter(Boolean).length ? (
               pollOptions.filter(Boolean).map((option, index) => (
-                <div key={`${option}-${index}`} className="rounded-xl border border-line bg-paper px-4 py-3 text-sm font-medium">
+                <div
+                  key={`${option}-${index}`}
+                  className="rounded-xl border border-line bg-paper px-4 py-3 text-sm font-medium"
+                >
                   {option}
                 </div>
               ))
@@ -128,18 +131,32 @@ export function ManagedPostList({
                   <h3 className="mt-3 font-semibold">{post.title || post.content.slice(0, 90)}</h3>
                   <p className="mt-1 text-xs text-muted">
                     {post.author.role === "ADMIN" ? "Lumina Admin" : post.author.name}
-                    {post.forumCategory ? ` · ${post.forumCategory.name}` : ""} · {post._count.comments} comments · {post._count.shares} reposts
+                    {post.forumCategory ? ` · ${post.forumCategory.name}` : ""} · {post._count.comments} comments ·{" "}
+                    {post._count.shares} reposts
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button className="btn-quiet border border-line" disabled={busy} onClick={() => onControl(post.id, { isPinned: !post.isPinned })}>
+                  <button
+                    className="btn-quiet border border-line"
+                    disabled={busy}
+                    onClick={() => onControl(post.id, { isPinned: !post.isPinned })}
+                  >
                     <Pin size={16} />
                     {post.isPinned ? "Unpin" : "Pin"}
                   </button>
-                  <button className="btn-quiet border border-line" disabled={busy} onClick={() => onControl(post.id, { commentsLocked: !post.commentsLocked })}>
-                    {post.commentsLocked ? <Unlock size={16} /> : <Lock size={16} />} {post.commentsLocked ? "Open replies" : "Close replies"}
+                  <button
+                    className="btn-quiet border border-line"
+                    disabled={busy}
+                    onClick={() => onControl(post.id, { commentsLocked: !post.commentsLocked })}
+                  >
+                    {post.commentsLocked ? <Unlock size={16} /> : <Lock size={16} />}{" "}
+                    {post.commentsLocked ? "Open replies" : "Close replies"}
                   </button>
-                  <button className="btn-quiet border border-line" disabled={busy} onClick={() => onControl(post.id, { status: post.status === "VISIBLE" ? "HIDDEN" : "VISIBLE" })}>
+                  <button
+                    className="btn-quiet border border-line"
+                    disabled={busy}
+                    onClick={() => onControl(post.id, { status: post.status === "VISIBLE" ? "HIDDEN" : "VISIBLE" })}
+                  >
                     {post.status === "VISIBLE" ? "Unpublish" : "Publish"}
                   </button>
                 </div>
@@ -147,7 +164,9 @@ export function ManagedPostList({
             </article>
           ))
         ) : (
-          <div className="paper-card p-8 text-center text-sm text-muted">No official posts or forum discussions yet.</div>
+          <div className="paper-card p-8 text-center text-sm text-muted">
+            No official posts or forum discussions yet.
+          </div>
         )}
       </div>
     </section>

@@ -12,6 +12,9 @@ export async function GET(request: NextRequest) {
   try {
     return NextResponse.json(await getBibleChapter(book, chapter, version));
   } catch (error) {
-    return NextResponse.json({ message: error instanceof Error ? error.message : "This chapter could not be loaded." }, { status: 502 });
+    return NextResponse.json(
+      { message: error instanceof Error ? error.message : "This chapter could not be loaded." },
+      { status: 502 },
+    );
   }
 }

@@ -23,7 +23,10 @@ function groupFor(type: string): Group {
 }
 
 const groupMeta = {
-  Community: { icon: MessagesSquare, description: "Replies, reactions, follows, reposts, messages, and moderation updates." },
+  Community: {
+    icon: MessagesSquare,
+    description: "Replies, reactions, follows, reposts, messages, and moderation updates.",
+  },
   Reading: { icon: BookOpen, description: "Reading reminders, plans, milestones, and Journey updates." },
   Official: { icon: BadgeCheck, description: "Announcements and notices published by Lumina Admin." },
 } satisfies Record<Group, { icon: typeof Bell; description: string }>;
@@ -58,7 +61,10 @@ export function NotificationList({ notices }: { notices: Notice[] }) {
     <section className="card overflow-hidden">
       <div className="flex items-center justify-between border-b border-line bg-paper px-5 py-4">
         <p className="text-sm font-semibold">{notices.filter((notice) => !notice.readAt).length} unread</p>
-        <button className="btn-quiet" onClick={markAll}><CheckCheck size={17} />Mark all read</button>
+        <button className="btn-quiet" onClick={markAll}>
+          <CheckCheck size={17} />
+          Mark all read
+        </button>
       </div>
 
       {groups.length ? (
@@ -68,7 +74,9 @@ export function NotificationList({ notices }: { notices: Notice[] }) {
             return (
               <div key={group.name}>
                 <div className="flex items-start gap-3 bg-parchment px-5 py-4">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-paper text-brand"><Icon size={17} /></span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-paper text-brand">
+                    <Icon size={17} />
+                  </span>
                   <div>
                     <h2 className="font-semibold">{group.name}</h2>
                     <p className="mt-0.5 text-xs leading-5 text-muted">{groupMeta[group.name].description}</p>
@@ -82,11 +90,16 @@ export function NotificationList({ notices }: { notices: Notice[] }) {
                       onClick={() => void open(item)}
                       className={`flex gap-4 px-5 py-5 transition hover:bg-parchment ${item.readAt ? "" : "bg-paper"}`}
                     >
-                      <span className={`mt-1 size-2.5 shrink-0 rounded-full ${item.readAt ? "bg-line" : "bg-brand"}`} aria-label={item.readAt ? "Read" : "Unread"} />
+                      <span
+                        className={`mt-1 size-2.5 shrink-0 rounded-full ${item.readAt ? "bg-line" : "bg-brand"}`}
+                        aria-label={item.readAt ? "Read" : "Unread"}
+                      />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-4">
                           <h3 className="font-semibold">{item.title}</h3>
-                          <span className="whitespace-nowrap text-xs text-muted">{new Date(item.createdAt).toLocaleDateString("en", { month: "short", day: "numeric" })}</span>
+                          <span className="whitespace-nowrap text-xs text-muted">
+                            {new Date(item.createdAt).toLocaleDateString("en", { month: "short", day: "numeric" })}
+                          </span>
                         </div>
                         <p className="mt-2 text-sm leading-6 text-muted">{item.message}</p>
                       </div>
@@ -101,7 +114,9 @@ export function NotificationList({ notices }: { notices: Notice[] }) {
         <div className="p-10 text-center">
           <Bell className="mx-auto text-brand" />
           <h2 className="mt-4 font-scripture text-2xl font-semibold">No notifications yet</h2>
-          <p className="mt-2 text-sm text-muted">Reading updates, Community activity, and official Lumina notices will appear here.</p>
+          <p className="mt-2 text-sm text-muted">
+            Reading updates, Community activity, and official Lumina notices will appear here.
+          </p>
         </div>
       )}
     </section>

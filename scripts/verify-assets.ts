@@ -16,7 +16,9 @@ async function main() {
     access(resolve("public/brand/lumina-growth-tree.webp")),
     access(resolve("public/brand/lumina-paddy-growth.webp")),
   ]);
-  console.log(`Verified ${manifest.length} transparent Journey Figure assets, three separated landing illustrations, and both Lumina SVG marks.`);
+  console.log(
+    `Verified ${manifest.length} transparent Journey Figure assets, three separated landing illustrations, and both Lumina SVG marks.`,
+  );
 }
 
 main().catch((error) => {

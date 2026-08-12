@@ -232,7 +232,6 @@ npm run start
 
 A production deployment also needs HTTPS, secure environment variables, regular PostgreSQL backups, and a scheduler for the protected daily-task endpoint.
 
-
 ## Uploaded media
 
 Local reading/journal features work without object storage, but profile/community/resource uploads require Cloudinary configuration. See `docs/DEPLOYMENT-FREE.md` for the no-card Cloudinary, Neon, and Vercel walkthrough.

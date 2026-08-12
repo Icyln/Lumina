@@ -6,23 +6,28 @@ export default function CopyrightPage() {
   return (
     <LegalPage eyebrow="Attribution & licensing" title="Bible Translations and Copyright" lastUpdated="August 12, 2026">
       <p>
-        Lumina combines original application features with Scripture and learning resources supplied under public-domain,
-        licensed, or third-party terms. Ownership and license requirements remain with the applicable rights holders.
+        Lumina combines original application features with Scripture and learning resources supplied under
+        public-domain, licensed, or third-party terms. Ownership and license requirements remain with the applicable
+        rights holders.
       </p>
 
       <h2>World English Bible</h2>
       <p>
         Lumina uses the World English Bible (WEB) as a public-domain fallback for supported reading and for selected
-        internal workflows that require public-domain Scripture context. Public-domain status does not imply that
-        Lumina owns the underlying biblical text or that every similarly named translation has the same status.
+        internal workflows that require public-domain Scripture context. Public-domain status does not imply that Lumina
+        owns the underlying biblical text or that every similarly named translation has the same status.
       </p>
 
       <h2>API.Bible text and audio</h2>
       <p>
-        Other Bible text and audio may be supplied through <a href="https://api.bible" target="_blank" rel="noreferrer">API.Bible</a> according to the access granted to Lumina’s configured API account and the license attached to each
-        Bible or audio Bible. The reader displays translation names and provider-supplied copyright notices where
-        available. API.Bible content must be used in the format and under the conditions allowed by the applicable
-        provider and rights holder.
+        Other Bible text and audio may be supplied through{" "}
+        <a href="https://api.bible" target="_blank" rel="noreferrer">
+          API.Bible
+        </a>{" "}
+        according to the access granted to Lumina’s configured API account and the license attached to each Bible or
+        audio Bible. The reader displays translation names and provider-supplied copyright notices where available.
+        API.Bible content must be used in the format and under the conditions allowed by the applicable provider and
+        rights holder.
       </p>
       <p>
         <strong>Audio availability is not universal.</strong> A Bible version may support text but not audio, and an

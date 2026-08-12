@@ -17,11 +17,7 @@ export function uploadKind(contentType: string) {
   return null;
 }
 
-export function validateUploadRequest(input: {
-  purpose: UploadPurpose;
-  contentType: string;
-  byteSize: number;
-}) {
+export function validateUploadRequest(input: { purpose: UploadPurpose; contentType: string; byteSize: number }) {
   const { purpose, contentType, byteSize } = input;
   if (!Number.isInteger(byteSize) || byteSize <= 0) return "Choose a non-empty file.";
 
@@ -40,11 +36,15 @@ export function validateUploadRequest(input: {
 }
 
 export function extensionForContentType(contentType: string) {
-  return ({
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/webp": "webp",
-    "video/mp4": "mp4",
-    "video/webm": "webm",
-  } as Record<string, string>)[contentType] || "bin";
+  return (
+    (
+      {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "video/mp4": "mp4",
+        "video/webm": "webm",
+      } as Record<string, string>
+    )[contentType] || "bin"
+  );
 }

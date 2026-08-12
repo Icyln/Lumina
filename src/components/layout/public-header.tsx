@@ -9,8 +9,12 @@ export function PublicHeader() {
         <Logo />
         <nav className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/login" className="btn-quiet">Sign in</Link>
-          <Link href="/register" className="btn-primary">Create account</Link>
+          <Link href="/login" className="btn-quiet">
+            Sign in
+          </Link>
+          <Link href="/register" className="btn-primary">
+            Create account
+          </Link>
         </nav>
       </div>
     </header>

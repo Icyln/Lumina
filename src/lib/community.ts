@@ -22,11 +22,21 @@ export function communityWriteAccess(user: {
   communitySuspendedUntil: Date | null;
   communityGuidelinesAcceptedAt: Date | null;
 }) {
-  if (!user.communityGuidelinesAcceptedAt) return { allowed: false, status: 403, message: "Please accept the Community Guidelines before participating." };
-  if (user.communityStatus === "BANNED") return { allowed: false, status: 403, message: "Your community access is currently banned. You may submit an appeal." };
+  if (!user.communityGuidelinesAcceptedAt)
+    return { allowed: false, status: 403, message: "Please accept the Community Guidelines before participating." };
+  if (user.communityStatus === "BANNED")
+    return {
+      allowed: false,
+      status: 403,
+      message: "Your community access is currently banned. You may submit an appeal.",
+    };
   if (user.communityStatus === "SUSPENDED") {
     if (!user.communitySuspendedUntil || user.communitySuspendedUntil > new Date()) {
-      return { allowed: false, status: 403, message: `Your community access is suspended${user.communitySuspendedUntil ? ` until ${user.communitySuspendedUntil.toLocaleDateString()}` : ""}.` };
+      return {
+        allowed: false,
+        status: 403,
+        message: `Your community access is suspended${user.communitySuspendedUntil ? ` until ${user.communitySuspendedUntil.toLocaleDateString()}` : ""}.`,
+      };
     }
   }
   return { allowed: true, status: 200, message: "" };
@@ -35,7 +45,7 @@ export function communityWriteAccess(user: {
 export function screenCommunityText(value: string) {
   const linkCount = (value.match(/https?:\/\//gi) || []).length;
   const repeated = /(.)\1{14,}/.test(value);
-  return linkCount > 2 || repeated ? "UNDER_REVIEW" as const : "VISIBLE" as const;
+  return linkCount > 2 || repeated ? ("UNDER_REVIEW" as const) : ("VISIBLE" as const);
 }
 
 export async function blockedUserIds(userId: string) {
@@ -43,20 +53,33 @@ export async function blockedUserIds(userId: string) {
     where: { OR: [{ blockerId: userId }, { blockedId: userId }] },
     select: { blockerId: true, blockedId: true },
   });
-  return [...new Set(rows.map((row) => row.blockerId === userId ? row.blockedId : row.blockerId))];
+  return [...new Set(rows.map((row) => (row.blockerId === userId ? row.blockedId : row.blockerId)))];
 }
 
 export async function usersBlockEachOther(firstId: string, secondId: string) {
   if (firstId === secondId) return false;
-  return Boolean(await prisma.communityBlock.findFirst({
-    where: { OR: [{ blockerId: firstId, blockedId: secondId }, { blockerId: secondId, blockedId: firstId }] },
-    select: { id: true },
-  }));
+  return Boolean(
+    await prisma.communityBlock.findFirst({
+      where: {
+        OR: [
+          { blockerId: firstId, blockedId: secondId },
+          { blockerId: secondId, blockedId: firstId },
+        ],
+      },
+      select: { id: true },
+    }),
+  );
 }
 
 export async function createGroupedCommunityNotification(input: {
   userId: string;
-  type: "COMMUNITY_COMMENT" | "COMMUNITY_REACTION" | "COMMUNITY_FOLLOW" | "COMMUNITY_MODERATION" | "COMMUNITY_MESSAGE" | "COMMUNITY_SHARE";
+  type:
+    | "COMMUNITY_COMMENT"
+    | "COMMUNITY_REACTION"
+    | "COMMUNITY_FOLLOW"
+    | "COMMUNITY_MODERATION"
+    | "COMMUNITY_MESSAGE"
+    | "COMMUNITY_SHARE";
   title: string;
   message: string;
   href: string;
@@ -75,13 +98,18 @@ export async function createGroupedCommunityNotification(input: {
 }
 
 export function orderedConversationUsers(firstId: string, secondId: string) {
-  return firstId < secondId ? [firstId, secondId] as const : [secondId, firstId] as const;
+  return firstId < secondId ? ([firstId, secondId] as const) : ([secondId, firstId] as const);
 }
 
 export async function areMutualConnections(firstId: string, secondId: string) {
   if (firstId === secondId) return false;
   const count = await prisma.communityFollow.count({
-    where: { OR: [{ followerId: firstId, followingId: secondId }, { followerId: secondId, followingId: firstId }] },
+    where: {
+      OR: [
+        { followerId: firstId, followingId: secondId },
+        { followerId: secondId, followingId: firstId },
+      ],
+    },
   });
   return count === 2;
 }

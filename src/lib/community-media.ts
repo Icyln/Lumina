@@ -21,7 +21,10 @@ export type PreparedCommunityMedia = {
 };
 
 export async function prepareCommunityMedia(input: unknown, ownerId: string): Promise<PreparedCommunityMedia[]> {
-  const parsed = z.array(mediaSchema).max(4).safeParse(input ?? []);
+  const parsed = z
+    .array(mediaSchema)
+    .max(4)
+    .safeParse(input ?? []);
   if (!parsed.success) throw new Error("Add up to four images, or one video.");
   const media = parsed.data;
   const total = media.reduce((sum, item) => sum + item.byteSize, 0);
@@ -34,9 +37,14 @@ export async function prepareCommunityMedia(input: unknown, ownerId: string): Pr
 
   const prepared: PreparedCommunityMedia[] = [];
   for (const [sortOrder, item] of media.entries()) {
-    const error = validateUploadRequest({ purpose: "COMMUNITY_MEDIA", contentType: item.contentType, byteSize: item.byteSize });
+    const error = validateUploadRequest({
+      purpose: "COMMUNITY_MEDIA",
+      contentType: item.contentType,
+      byteSize: item.byteSize,
+    });
     if (error) throw new Error(error);
-    if (!item.storageName.startsWith(`community/${ownerId}/`)) throw new Error("This upload does not belong to the signed-in account.");
+    if (!item.storageName.startsWith(`community/${ownerId}/`))
+      throw new Error("This upload does not belong to the signed-in account.");
     await verifyStoredObject({ objectKey: item.storageName, contentType: item.contentType, byteSize: item.byteSize });
     prepared.push({
       kind: uploadKind(item.contentType)!,

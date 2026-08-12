@@ -14,7 +14,8 @@ export function parseScriptureReference(value: string): ParsedScriptureReference
   if (!match) return null;
   const chapter = Number(match[1]);
   const verse = match[2] ? Number(match[2]) : undefined;
-  if (!Number.isInteger(chapter) || chapter < 1 || (verse !== undefined && (!Number.isInteger(verse) || verse < 1))) return null;
+  if (!Number.isInteger(chapter) || chapter < 1 || (verse !== undefined && (!Number.isInteger(verse) || verse < 1)))
+    return null;
   return { book, chapter, verse };
 }
 

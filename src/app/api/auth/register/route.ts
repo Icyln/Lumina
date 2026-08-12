@@ -22,10 +22,7 @@ export async function POST(request: NextRequest) {
   const limit = await rateLimit(`register:${ip}`, 8, 60_000);
 
   if (!limit.allowed) {
-    return NextResponse.json(
-      { message: "Please wait a moment before trying again." },
-      { status: 429 },
-    );
+    return NextResponse.json({ message: "Please wait a moment before trying again." }, { status: 429 });
   }
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
@@ -33,9 +30,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json(
       {
-        message:
-          parsed.error.issues[0]?.message ||
-          "Check the information and try again.",
+        message: parsed.error.issues[0]?.message || "Check the information and try again.",
       },
       { status: 400 },
     );
@@ -45,10 +40,7 @@ export async function POST(request: NextRequest) {
   const existing = await prisma.user.findUnique({ where: { email } });
 
   if (existing) {
-    return NextResponse.json(
-      { message: "An account already uses this email." },
-      { status: 409 },
-    );
+    return NextResponse.json({ message: "An account already uses this email." }, { status: 409 });
   }
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);

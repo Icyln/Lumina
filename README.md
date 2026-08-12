@@ -83,5 +83,3 @@ tests/unit/               Focused Vitest tests
 tests/e2e/                Playwright user flows
 docs/                     Architecture, safety, and deployment notes
 ```
-
-

@@ -8,9 +8,21 @@ export function StartPlanButton({ planId, active = false }: { planId: string; ac
   const [loading, setLoading] = useState(false);
   async function start() {
     setLoading(true);
-    const response = await fetch("/api/plans/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId }) });
+    const response = await fetch("/api/plans/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ planId }),
+    });
     setLoading(false);
-    if (response.ok) { router.refresh(); router.push("/today"); }
+    if (response.ok) {
+      router.refresh();
+      router.push("/today");
+    }
   }
-  return <button onClick={start} disabled={loading || active} className={active ? "btn-secondary" : "btn-primary"}>{loading ? <LoaderCircle size={18} className="animate-spin"/> : <Play size={17}/>} {active ? "Current plan" : "Start plan"}</button>;
+  return (
+    <button onClick={start} disabled={loading || active} className={active ? "btn-secondary" : "btn-primary"}>
+      {loading ? <LoaderCircle size={18} className="animate-spin" /> : <Play size={17} />}{" "}
+      {active ? "Current plan" : "Start plan"}
+    </button>
+  );
 }

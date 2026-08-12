@@ -6,7 +6,12 @@ import { cn } from "@/lib/utils";
 import { normalizeResourceThumbnailUrl } from "@/lib/resources";
 
 const icons = { BOOK: BookOpenText, VIDEO: PlayCircle, PODCAST: Headphones, ARTICLE: Newspaper };
-const surfaces = { BOOK: "bg-claySoft text-clay", VIDEO: "bg-brandSoft text-brand", PODCAST: "bg-purpleSoft text-purple", ARTICLE: "bg-blueSoft text-blue" };
+const surfaces = {
+  BOOK: "bg-claySoft text-clay",
+  VIDEO: "bg-brandSoft text-brand",
+  PODCAST: "bg-purpleSoft text-purple",
+  ARTICLE: "bg-blueSoft text-blue",
+};
 
 type ResourceCoverProps = {
   id: string;
@@ -33,7 +38,9 @@ export function ResourceCover({ id, type, title, hasCover, thumbnailUrl, classNa
           alt={`${title} thumbnail`}
           className={cn("absolute inset-0 h-full w-full", isBook ? "object-contain p-5" : "object-cover")}
           loading="lazy"
-          onError={() => { if (thumbnailUrl && !remoteFailed) setRemoteFailed(true); }}
+          onError={() => {
+            if (thumbnailUrl && !remoteFailed) setRemoteFailed(true);
+          }}
         />
       ) : (
         <div className="text-center">

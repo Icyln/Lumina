@@ -1,20 +1,43 @@
 "use client";
 
 import { LoaderCircle, MessageCircleQuestion } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 const prompts = ["Explain this simply", "Historical context", "Summarize the chapter", "Reflection questions"];
+const AI_STUDY_KEY = "lumina-ai-study-beta";
+const AI_STUDY_EVENT = "lumina-ai-study-beta-change";
+
+function subscribeToAiStudy(onStoreChange: () => void) {
+  const notify = () => onStoreChange();
+  window.addEventListener("storage", notify);
+  window.addEventListener(AI_STUDY_EVENT, notify);
+
+  return () => {
+    window.removeEventListener("storage", notify);
+    window.removeEventListener(AI_STUDY_EVENT, notify);
+  };
+}
+
+function getAiStudySnapshot() {
+  return window.localStorage.getItem(AI_STUDY_KEY) === "enabled";
+}
+
+function getServerAiStudySnapshot() {
+  return false;
+}
+
+function setAiStudyEnabled(enabled: boolean) {
+  if (enabled) window.localStorage.setItem(AI_STUDY_KEY, "enabled");
+  else window.localStorage.removeItem(AI_STUDY_KEY);
+  window.dispatchEvent(new Event(AI_STUDY_EVENT));
+}
 
 export function AskLumina({ book, chapter, selectedVerse }: { book: string; chapter: number; selectedVerse?: number }) {
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useSyncExternalStore(subscribeToAiStudy, getAiStudySnapshot, getServerAiStudySnapshot);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setEnabled(window.localStorage.getItem("lumina-ai-study-beta") === "enabled");
-  }, []);
 
   async function ask(nextQuestion = question) {
     if (!nextQuestion.trim()) return;
@@ -49,13 +72,7 @@ export function AskLumina({ book, chapter, selectedVerse }: { book: string; chap
           Optional study help for explanations, context, summaries, and reflection questions. It never replaces
           Scripture or trusted teachers.
         </p>
-        <button
-          className="btn-secondary mt-4 w-full"
-          onClick={() => {
-            window.localStorage.setItem("lumina-ai-study-beta", "enabled");
-            setEnabled(true);
-          }}
-        >
+        <button className="btn-secondary mt-4 w-full" onClick={() => setAiStudyEnabled(true)}>
           Enable study beta
         </button>
       </section>
@@ -72,8 +89,7 @@ export function AskLumina({ book, chapter, selectedVerse }: { book: string; chap
         <button
           className="text-xs font-semibold text-muted underline"
           onClick={() => {
-            window.localStorage.removeItem("lumina-ai-study-beta");
-            setEnabled(false);
+            setAiStudyEnabled(false);
             setAnswer("");
           }}
         >
@@ -120,7 +136,6 @@ export function AskLumina({ book, chapter, selectedVerse }: { book: string; chap
           <p className="whitespace-pre-wrap text-sm leading-6 text-ink">{answer}</p>
         </div>
       ) : null}
-
       <p className="mt-4 text-xs leading-5 text-muted">
         AI study assistance may contain mistakes. Verify important interpretations with Scripture and trusted teachers.
       </p>

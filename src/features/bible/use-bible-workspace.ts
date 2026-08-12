@@ -10,7 +10,13 @@ type Highlight = ReaderHighlight;
 type BookmarkItem = { id: string; verse: number };
 type NoteItem = { id: string; title: string; content: string; verse?: number | null; tags: string[] };
 type MemoryItem = { id: string; verse: number };
-type Status = { completed: boolean; highlights: Highlight[]; bookmarks: BookmarkItem[]; notes: NoteItem[]; memory: MemoryItem[] };
+type Status = {
+  completed: boolean;
+  highlights: Highlight[];
+  bookmarks: BookmarkItem[];
+  notes: NoteItem[];
+  memory: MemoryItem[];
+};
 
 export type BibleWorkspaceOptions = {
   initialBook: string;
@@ -22,7 +28,13 @@ export type BibleWorkspaceOptions = {
 
 const emptyStatus = (): Status => ({ completed: false, highlights: [], bookmarks: [], notes: [], memory: [] });
 
-export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, fontSize: initialFontSize, lineWidth }: BibleWorkspaceOptions) {
+export function useBibleWorkspace({
+  initialBook,
+  initialChapter,
+  initialVerse,
+  fontSize: initialFontSize,
+  lineWidth,
+}: BibleWorkspaceOptions) {
   const router = useRouter();
   const [book, setBook] = useState(initialBook);
   const [chapter, setChapter] = useState(initialChapter);
@@ -49,14 +61,17 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
   const [shareVisibility, setShareVisibility] = useState<"PUBLIC" | "FOLLOWERS">("PUBLIC");
   const [shareBusy, setShareBusy] = useState(false);
   const initialVerseApplied = useRef(false);
-  const sessionStart = useRef(Date.now());
+  const sessionStart = useRef<number | null>(null);
   const articleRef = useRef<HTMLElement>(null);
 
-  const statusMap = useMemo(() => ({
-    highlights: new Map(status.highlights.map((item) => [item.verse, item])),
-    bookmarks: new Set(status.bookmarks.map((item) => item.verse)),
-    memory: new Set(status.memory.map((item) => item.verse)),
-  }), [status]);
+  const statusMap = useMemo(
+    () => ({
+      highlights: new Map(status.highlights.map((item) => [item.verse, item])),
+      bookmarks: new Set(status.bookmarks.map((item) => item.verse)),
+      memory: new Set(status.memory.map((item) => item.verse)),
+    }),
+    [status],
+  );
 
   const load = useCallback(async (nextBook: string, nextChapter: number, nextVersionId: string) => {
     setLoading(true);
@@ -65,7 +80,9 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
     setSelected(null);
     try {
       const [chapterResponse, statusResponse] = await Promise.all([
-        fetch(`/api/bible?book=${encodeURIComponent(nextBook)}&chapter=${nextChapter}&version=${encodeURIComponent(nextVersionId)}`),
+        fetch(
+          `/api/bible?book=${encodeURIComponent(nextBook)}&chapter=${nextChapter}&version=${encodeURIComponent(nextVersionId)}`,
+        ),
         fetch(`/api/reading/status?book=${encodeURIComponent(nextBook)}&chapter=${nextChapter}`),
       ]);
       const chapterJson = await chapterResponse.json();
@@ -98,8 +115,15 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
         if (!payload.versions?.length) throw new Error("No Bible versions were returned.");
         setVersions(payload.versions);
         const saved = window.localStorage.getItem("lumina-bible-version");
-        setVersionId(saved && payload.versions.some((version) => version.id === saved) ? saved : payload.versions[0].id);
-        setVersionWarning(payload.warning || (!payload.configured ? "Only WEB is active. Add API_BIBLE_KEY or BIBLE_API_KEY to .env, then restart Lumina to show your licensed versions." : ""));
+        setVersionId(
+          saved && payload.versions.some((version) => version.id === saved) ? saved : payload.versions[0].id,
+        );
+        setVersionWarning(
+          payload.warning ||
+            (!payload.configured
+              ? "Only WEB is active. Add API_BIBLE_KEY or BIBLE_API_KEY to .env, then restart Lumina to show your licensed versions."
+              : ""),
+        );
       })
       .catch((reason) => {
         setVersions([{ id: "web", name: "World English Bible", abbreviation: "WEB", fallback: true }]);
@@ -112,16 +136,23 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
   useEffect(() => {
     if (!versionsReady || !versionId) return;
     window.localStorage.setItem("lumina-bible-version", versionId);
-    void load(book, chapter, versionId);
+    const timer = window.setTimeout(() => {
+      void load(book, chapter, versionId);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [book, chapter, versionId, versionsReady, load]);
 
   useEffect(() => {
-    if (initialVerseApplied.current || !initialVerse || !data || book !== initialBook || chapter !== initialChapter) return;
+    if (initialVerseApplied.current || !initialVerse || !data || book !== initialBook || chapter !== initialChapter)
+      return;
     const target = data.verses.find((verse) => verse.verse === initialVerse);
     initialVerseApplied.current = true;
     if (!target) return;
-    setSelected(target);
-    window.requestAnimationFrame(() => document.getElementById(`verse-${initialVerse}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    const frame = window.requestAnimationFrame(() => {
+      setSelected(target);
+      document.getElementById(`verse-${initialVerse}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [book, chapter, data, initialBook, initialChapter, initialVerse]);
 
   useEffect(() => {
@@ -170,11 +201,18 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
   useEffect(() => {
     if (!sessionId) return;
     const saveOnExit = () => {
-      const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStart.current) / 1000));
+      const durationSeconds = Math.max(1, Math.round((Date.now() - (sessionStart.current ?? Date.now())) / 1000));
       void fetch("/api/reading/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: sessionId, action: "finish", book, chapter, lastVerse: selected?.verse, durationSeconds }),
+        body: JSON.stringify({
+          id: sessionId,
+          action: "finish",
+          book,
+          chapter,
+          lastVerse: selected?.verse,
+          durationSeconds,
+        }),
         keepalive: true,
       });
     };
@@ -184,7 +222,7 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
 
   async function finishSession(lastVerse?: number) {
     if (!sessionId) return;
-    const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStart.current) / 1000));
+    const durationSeconds = Math.max(1, Math.round((Date.now() - (sessionStart.current ?? Date.now())) / 1000));
     await fetch("/api/reading/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -209,7 +247,7 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
     setMessage("");
 
     try {
-      const durationSeconds = Math.max(1, Math.round((Date.now() - sessionStart.current) / 1000));
+      const durationSeconds = Math.max(1, Math.round((Date.now() - (sessionStart.current ?? Date.now())) / 1000));
       const response = await fetch("/api/reading/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -244,7 +282,11 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
       body: JSON.stringify({ book, chapter, verse: selected.verse, text: selected.text, color }),
     });
     const item = await response.json();
-    if (response.ok) setStatus((current) => ({ ...current, highlights: [...current.highlights.filter((entry) => entry.verse !== selected.verse), item] }));
+    if (response.ok)
+      setStatus((current) => ({
+        ...current,
+        highlights: [...current.highlights.filter((entry) => entry.verse !== selected.verse), item],
+      }));
   }
 
   async function removeHighlight() {
@@ -254,7 +296,10 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ book, chapter, verse: selected.verse }),
     });
-    setStatus((current) => ({ ...current, highlights: current.highlights.filter((entry) => entry.verse !== selected.verse) }));
+    setStatus((current) => ({
+      ...current,
+      highlights: current.highlights.filter((entry) => entry.verse !== selected.verse),
+    }));
   }
 
   async function toggleBookmark() {
@@ -267,7 +312,12 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
     });
     const item = await response.json();
     if (!response.ok) return;
-    setStatus((current) => ({ ...current, bookmarks: exists ? current.bookmarks.filter((entry) => entry.verse !== selected.verse) : [...current.bookmarks, item] }));
+    setStatus((current) => ({
+      ...current,
+      bookmarks: exists
+        ? current.bookmarks.filter((entry) => entry.verse !== selected.verse)
+        : [...current.bookmarks, item],
+    }));
   }
 
   async function addToMemory() {
@@ -275,7 +325,13 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
     const response = await fetch("/api/memory", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ book, chapter, verse: selected.verse, reference: `${book} ${chapter}:${selected.verse}`, text: selected.text }),
+      body: JSON.stringify({
+        book,
+        chapter,
+        verse: selected.verse,
+        reference: `${book} ${chapter}:${selected.verse}`,
+        text: selected.text,
+      }),
     });
     const item = await response.json();
     if (response.ok) setStatus((current) => ({ ...current, memory: [...current.memory, item] }));
@@ -290,10 +346,18 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
       const response = await fetch("/api/journal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "READING_NOTE", title: `Reflection on ${reference}`, content: `“${selected.text}”\n\nReflection:`, scriptureReference: reference, favorite: false }),
+        body: JSON.stringify({
+          type: "READING_NOTE",
+          title: `Reflection on ${reference}`,
+          content: `“${selected.text}”\n\nReflection:`,
+          scriptureReference: reference,
+          favorite: false,
+        }),
       });
       const json = await response.json().catch(() => ({}));
-      setMessage(response.ok ? "Verse added to your journal." : json.message || "Could not add this verse to your journal.");
+      setMessage(
+        response.ok ? "Verse added to your journal." : json.message || "Could not add this verse to your journal.",
+      );
     } finally {
       setSaving(false);
     }
@@ -306,7 +370,11 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
     try {
       const webResponse = await fetch(`/api/bible?book=${encodeURIComponent(book)}&chapter=${chapter}&version=web`);
       const webJson = await webResponse.json().catch(() => ({}));
-      const shareableText = webResponse.ok ? String(webJson.verses?.find((item: { verse: number; text: string }) => item.verse === selected.verse)?.text || "").trim() : "";
+      const shareableText = webResponse.ok
+        ? String(
+            webJson.verses?.find((item: { verse: number; text: string }) => item.verse === selected.verse)?.text || "",
+          ).trim()
+        : "";
       if (!shareableText) throw new Error("Lumina could not load the shareable WEB verse text. Please try again.");
       const response = await fetch("/api/community/posts", {
         method: "POST",
@@ -323,7 +391,9 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
       if (!response.ok) throw new Error(json.message || "Could not share this verse.");
       setShareOpen(false);
       setShareMessage("");
-      setMessage(json.underReview ? "Verse shared and queued for a quick safety review." : "Verse shared to Community.");
+      setMessage(
+        json.underReview ? "Verse shared and queued for a quick safety review." : "Verse shared to Community.",
+      );
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "Could not share this verse.");
     } finally {
@@ -336,7 +406,15 @@ export function useBibleWorkspace({ initialBook, initialChapter, initialVerse, f
     const response = await fetch("/api/notes", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: noteTitle, content: noteContent, book, chapter, verse: selected.verse, tags: [], favorite: false }),
+      body: JSON.stringify({
+        title: noteTitle,
+        content: noteContent,
+        book,
+        chapter,
+        verse: selected.verse,
+        tags: [],
+        favorite: false,
+      }),
     });
     const item = await response.json();
     if (response.ok) {

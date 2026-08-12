@@ -5,7 +5,11 @@ export async function GET() {
   const configured = Boolean(getApiBibleKey());
   try {
     const versions = await getBibleVersions();
-    return NextResponse.json({ versions, provider: configured ? "API.Bible" : "World English Bible demo source", configured });
+    return NextResponse.json({
+      versions,
+      provider: configured ? "API.Bible" : "World English Bible demo source",
+      configured,
+    });
   } catch (reason) {
     return NextResponse.json({
       versions: [{ id: "web", name: "World English Bible", abbreviation: "WEB", fallback: true }],

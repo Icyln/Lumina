@@ -16,7 +16,9 @@ export function formatMinutes(seconds: number) {
 }
 
 export function titleCase(value: string) {
-  return value.toLowerCase().replace(/(^|\s|_)(\w)/g, (_, prefix, letter) => `${prefix === "_" ? " " : prefix}${letter.toUpperCase()}`);
+  return value
+    .toLowerCase()
+    .replace(/(^|\s|_)(\w)/g, (_, prefix, letter) => `${prefix === "_" ? " " : prefix}${letter.toUpperCase()}`);
 }
 
 export function safeJson<T>(value: unknown, fallback: T): T {

@@ -18,9 +18,7 @@ test("register, sign out, and sign back in", async ({ page }) => {
   await expect(createAccount).toBeEnabled();
 
   const registerResponsePromise = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      response.url().includes("/api/auth/register"),
+    (response) => response.request().method() === "POST" && response.url().includes("/api/auth/register"),
   );
 
   await createAccount.click();
@@ -56,9 +54,7 @@ test("register, sign out, and sign back in", async ({ page }) => {
   await expect(signIn).toBeEnabled();
 
   const loginResponsePromise = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      response.url().includes("/api/auth/login"),
+    (response) => response.request().method() === "POST" && response.url().includes("/api/auth/login"),
   );
 
   await signIn.click();

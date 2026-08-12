@@ -11,9 +11,27 @@ test("followers can see follower posts but never private posts", async ({ browse
   const followerText = `Followers-only ${stamp}`;
   const privateText = `Private-only ${stamp}`;
 
-  expect((await author.page.request.post("/api/community/posts", { data: { type: "REFLECTION", content: publicText, visibility: "PUBLIC", pollOptions: [], media: [] } })).ok()).toBeTruthy();
-  expect((await author.page.request.post("/api/community/posts", { data: { type: "REFLECTION", content: followerText, visibility: "FOLLOWERS", pollOptions: [], media: [] } })).ok()).toBeTruthy();
-  expect((await author.page.request.post("/api/community/posts", { data: { type: "REFLECTION", content: privateText, visibility: "PRIVATE", pollOptions: [], media: [] } })).ok()).toBeTruthy();
+  expect(
+    (
+      await author.page.request.post("/api/community/posts", {
+        data: { type: "REFLECTION", content: publicText, visibility: "PUBLIC", pollOptions: [], media: [] },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect(
+    (
+      await author.page.request.post("/api/community/posts", {
+        data: { type: "REFLECTION", content: followerText, visibility: "FOLLOWERS", pollOptions: [], media: [] },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect(
+    (
+      await author.page.request.post("/api/community/posts", {
+        data: { type: "REFLECTION", content: privateText, visibility: "PRIVATE", pollOptions: [], media: [] },
+      })
+    ).ok(),
+  ).toBeTruthy();
 
   await reader.page.goto("/community");
   await expect(reader.page.getByText(publicText)).toBeVisible();

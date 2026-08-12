@@ -18,11 +18,15 @@ export default function LoginPage() {
         <section className="card p-6 sm:p-8">
           <AuthForm mode="login" demoEnabled={demoEnabled} />
           <p className="mt-6 text-center text-sm text-muted">
-            New to Lumina? <Link className="font-semibold text-brand" href="/register">Create an account</Link>
+            New to Lumina?{" "}
+            <Link className="font-semibold text-brand" href="/register">
+              Create an account
+            </Link>
           </p>
           {demoEnabled ? (
             <p className="mt-5 rounded-xl bg-parchment p-4 text-xs leading-5 text-muted">
-              The shared portfolio demo is read-only. Use the demo button above; no public administrator password is embedded in the app.
+              The shared portfolio demo is read-only. Use the demo button above; no public administrator password is
+              embedded in the app.
             </p>
           ) : null}
         </section>

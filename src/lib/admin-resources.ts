@@ -66,20 +66,31 @@ export async function parseResourceForm(form: FormData) {
 
   const externalUrl = safeExternalUrl(parsed.data.externalUrl);
   if (!externalUrl) return { error: "Use a safe public HTTP or HTTPS official-source URL." } as const;
-  if (!isAllowedResourceHost(externalUrl, parsed.data.source)) return { error: parsed.data.source === "BIBLEPROJECT" ? "BibleProject videos, podcasts, and articles must link to bibleproject.com." : "Books must use an official glorytogod.org PDF link." } as const;
-  if (parsed.data.type === "BOOK" && parsed.data.source !== "GLORY_TO_GOD") return { error: "PDF books in Discover must come from Glory to God Ministries." } as const;
-  if (parsed.data.type !== "BOOK" && parsed.data.source !== "BIBLEPROJECT") return { error: "Videos, podcasts, and articles in Discover must come from BibleProject." } as const;
+  if (!isAllowedResourceHost(externalUrl, parsed.data.source))
+    return {
+      error:
+        parsed.data.source === "BIBLEPROJECT"
+          ? "BibleProject videos, podcasts, and articles must link to bibleproject.com."
+          : "Books must use an official glorytogod.org PDF link.",
+    } as const;
+  if (parsed.data.type === "BOOK" && parsed.data.source !== "GLORY_TO_GOD")
+    return { error: "PDF books in Discover must come from Glory to God Ministries." } as const;
+  if (parsed.data.type !== "BOOK" && parsed.data.source !== "BIBLEPROJECT")
+    return { error: "Videos, podcasts, and articles in Discover must come from BibleProject." } as const;
   const sourcePageUrl = parsed.data.sourcePageUrl ? safeExternalUrl(parsed.data.sourcePageUrl) : null;
-  if (parsed.data.sourcePageUrl && (!sourcePageUrl || !isAllowedResourceHost(sourcePageUrl, parsed.data.source))) return { error: "Use an official source-page URL from the selected provider." } as const;
+  if (parsed.data.sourcePageUrl && (!sourcePageUrl || !isAllowedResourceHost(sourcePageUrl, parsed.data.source)))
+    return { error: "Use an official source-page URL from the selected provider." } as const;
   const thumbnailUrl = parsed.data.thumbnailUrl ? safeExternalUrl(parsed.data.thumbnailUrl) : null;
-  if (parsed.data.thumbnailUrl && (!thumbnailUrl || !isAllowedThumbnailHost(thumbnailUrl, parsed.data.source))) return { error: "Use an approved official thumbnail URL for the selected provider." } as const;
+  if (parsed.data.thumbnailUrl && (!thumbnailUrl || !isAllowedThumbnailHost(thumbnailUrl, parsed.data.source)))
+    return { error: "Use an approved official thumbnail URL for the selected provider." } as const;
 
   const storageName = String(form.get("coverStorageName") || "").trim();
   const contentType = String(form.get("coverContentType") || "").trim();
   const byteSize = Number(form.get("coverByteSize") || 0);
   let cover: ResourceCoverUpload | undefined;
   if (storageName || contentType || byteSize) {
-    if (!storageName || !contentType || !byteSize) return { error: "The cover upload metadata is incomplete." } as const;
+    if (!storageName || !contentType || !byteSize)
+      return { error: "The cover upload metadata is incomplete." } as const;
     const validationError = validateUploadRequest({ purpose: "RESOURCE_COVER", contentType, byteSize });
     if (validationError) return { error: validationError } as const;
     cover = { coverStorageName: storageName, coverContentType: contentType, coverByteSize: byteSize };
@@ -100,14 +111,20 @@ export async function parseResourceForm(form: FormData) {
 
 export async function verifyResourceCover(cover: ResourceCoverUpload | undefined, actorId: string) {
   if (!cover) return;
-  if (!cover.coverStorageName.startsWith(`resource-covers/${actorId}/`)) throw new Error("This cover upload does not belong to the signed-in account.");
-  await verifyStoredObject({ objectKey: cover.coverStorageName, contentType: cover.coverContentType, byteSize: cover.coverByteSize });
+  if (!cover.coverStorageName.startsWith(`resource-covers/${actorId}/`))
+    throw new Error("This cover upload does not belong to the signed-in account.");
+  await verifyStoredObject({
+    objectKey: cover.coverStorageName,
+    contentType: cover.coverContentType,
+    byteSize: cover.coverByteSize,
+  });
 }
 
 export async function uniqueResourceSlug(title: string) {
   const base = slugify(title);
   let slug = base;
   let index = 2;
-  while (await prisma.christianResource.findUnique({ where: { slug }, select: { id: true } })) slug = `${base}-${index++}`;
+  while (await prisma.christianResource.findUnique({ where: { slug }, select: { id: true } }))
+    slug = `${base}-${index++}`;
   return slug;
 }

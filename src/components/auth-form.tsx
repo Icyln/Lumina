@@ -2,24 +2,20 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
-export function AuthForm({
-  mode,
-  demoEnabled = false,
-}: {
-  mode: "login" | "register";
-  demoEnabled?: boolean;
-}) {
+const subscribeToHydration = () => () => {};
+
+export function AuthForm({ mode, demoEnabled = false }: { mode: "login" | "register"; demoEnabled?: boolean }) {
   const search = useSearchParams();
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    setHydrated(true);
-  }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -155,31 +151,18 @@ export function AuthForm({
         </div>
       ) : (
         <label className="flex items-center gap-3 text-sm text-muted">
-          <input
-            type="checkbox"
-            name="remember"
-            value="true"
-            className="size-4 accent-[var(--brand)]"
-          />
+          <input type="checkbox" name="remember" value="true" className="size-4 accent-[var(--brand)]" />
           Keep me signed in
         </label>
       )}
 
       {error ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-danger bg-paper px-4 py-3 text-sm text-danger"
-        >
+        <div role="alert" className="rounded-xl border border-danger bg-paper px-4 py-3 text-sm text-danger">
           {error}
         </div>
       ) : null}
 
-      <button
-        disabled={disabled}
-        aria-busy={loading}
-        className="btn-primary w-full"
-        type="submit"
-      >
+      <button disabled={disabled} aria-busy={loading} className="btn-primary w-full" type="submit">
         {loading ? <LoaderCircle className="animate-spin" size={18} /> : null}
         {mode === "login" ? "Sign in" : "Create account"}
       </button>

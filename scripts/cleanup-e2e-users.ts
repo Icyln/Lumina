@@ -23,7 +23,9 @@ try {
     const result = await prisma.user.deleteMany({
       where: { id: { in: users.map((user) => user.id) } },
     });
-    console.log(`Removed ${result.count} E2E account(s). Related test posts/follows/journal data were removed by database cascades.`);
+    console.log(
+      `Removed ${result.count} E2E account(s). Related test posts/follows/journal data were removed by database cascades.`,
+    );
   }
 } finally {
   await prisma.$disconnect();

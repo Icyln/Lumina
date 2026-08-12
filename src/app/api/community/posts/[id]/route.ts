@@ -13,7 +13,9 @@ const schema = z.object({
 });
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
+  const user = await apiUser();
+  const demoBlocked = demoWriteGuard(user);
+  if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const access = communityWriteAccess(user);
   if (!access.allowed) return NextResponse.json({ message: access.message }, { status: access.status });
@@ -25,12 +27,15 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     select: { visibility: true, type: true, title: true, scriptureReference: true, scriptureText: true },
   });
   if (!existing) return NextResponse.json({ message: "Post not found." }, { status: 404 });
-  if (existing.type === "DISCUSSION" && !(parsed.data.title || existing.title)?.trim()) return NextResponse.json({ message: "Discussions need a title." }, { status: 400 });
+  if (existing.type === "DISCUSSION" && !(parsed.data.title || existing.title)?.trim())
+    return NextResponse.json({ message: "Discussions need a title." }, { status: 400 });
   const nextReference = parsed.data.scriptureReference?.trim() || null;
   const keepsStoredScripture = Boolean(existing.scriptureText && nextReference === existing.scriptureReference);
-  if (parsed.data.content.trim().length < 2 && !keepsStoredScripture) return NextResponse.json({ message: "Write something or keep the shared Scripture verse." }, { status: 400 });
-  const visibility = existing.type === "DISCUSSION" ? "PUBLIC" as const : parsed.data.visibility || existing.visibility;
-  const screenedStatus = visibility === "PRIVATE" ? "VISIBLE" as const : screenCommunityText(parsed.data.content);
+  if (parsed.data.content.trim().length < 2 && !keepsStoredScripture)
+    return NextResponse.json({ message: "Write something or keep the shared Scripture verse." }, { status: 400 });
+  const visibility =
+    existing.type === "DISCUSSION" ? ("PUBLIC" as const) : parsed.data.visibility || existing.visibility;
+  const screenedStatus = visibility === "PRIVATE" ? ("VISIBLE" as const) : screenCommunityText(parsed.data.content);
   const result = await prisma.communityPost.updateMany({
     where: { id, authorId: user.id, status: { in: ["VISIBLE", "UNDER_REVIEW"] } },
     data: {
@@ -44,16 +49,38 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     },
   });
   if (result.count && screenedStatus === "UNDER_REVIEW") {
-    const queued = await prisma.communityReport.findFirst({ where: { postId: id, automated: true, status: { in: ["OPEN", "REVIEWING"] } }, select: { id: true } });
-    if (!queued) await prisma.communityReport.create({ data: { reporterId: user.id, postId: id, reason: "SPAM", automated: true, details: "Automatically queued after an edit because the post contains several links or an unusually repeated character pattern." } });
+    const queued = await prisma.communityReport.findFirst({
+      where: { postId: id, automated: true, status: { in: ["OPEN", "REVIEWING"] } },
+      select: { id: true },
+    });
+    if (!queued)
+      await prisma.communityReport.create({
+        data: {
+          reporterId: user.id,
+          postId: id,
+          reason: "SPAM",
+          automated: true,
+          details:
+            "Automatically queued after an edit because the post contains several links or an unusually repeated character pattern.",
+        },
+      });
   }
-  return result.count ? NextResponse.json({ ok: true }) : NextResponse.json({ message: "Post not found." }, { status: 404 });
+  return result.count
+    ? NextResponse.json({ ok: true })
+    : NextResponse.json({ message: "Post not found." }, { status: 404 });
 }
 
 export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser(); const demoBlocked = demoWriteGuard(user); if (demoBlocked) return demoBlocked;
+  const user = await apiUser();
+  const demoBlocked = demoWriteGuard(user);
+  if (demoBlocked) return demoBlocked;
   if (!user) return NextResponse.json({ message: "Please sign in." }, { status: 401 });
   const { id } = await params;
-  const result = await prisma.communityPost.updateMany({ where: { id, authorId: user.id, status: { in: ["VISIBLE", "UNDER_REVIEW"] } }, data: { status: "REMOVED" } });
-  return result.count ? NextResponse.json({ ok: true }) : NextResponse.json({ message: "Post not found." }, { status: 404 });
+  const result = await prisma.communityPost.updateMany({
+    where: { id, authorId: user.id, status: { in: ["VISIBLE", "UNDER_REVIEW"] } },
+    data: { status: "REMOVED" },
+  });
+  return result.count
+    ? NextResponse.json({ ok: true })
+    : NextResponse.json({ message: "Post not found." }, { status: 404 });
 }

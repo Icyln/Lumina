@@ -19,7 +19,11 @@ import { POST as login } from "@/app/api/auth/login/route";
 import { POST as register } from "@/app/api/auth/register/route";
 
 function request(url: string, body: unknown) {
-  return new NextRequest(url, { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "127.0.0.1" }, body: JSON.stringify(body) });
+  return new NextRequest(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": "127.0.0.1" },
+    body: JSON.stringify(body),
+  });
 }
 
 describe("registration and login", () => {
@@ -30,29 +34,63 @@ describe("registration and login", () => {
   });
 
   it("rejects registration when passwords do not match", async () => {
-    const response = await register(request("http://localhost/api/auth/register", { name: "Test User", email: "test@example.com", password: "Password123!", confirmPassword: "Different123!" }));
+    const response = await register(
+      request("http://localhost/api/auth/register", {
+        name: "Test User",
+        email: "test@example.com",
+        password: "Password123!",
+        confirmPassword: "Different123!",
+      }),
+    );
     expect(response.status).toBe(400);
   });
 
   it("rejects a duplicate registration email", async () => {
     mocks.findUnique.mockResolvedValue({ id: "existing" });
-    const response = await register(request("http://localhost/api/auth/register", { name: "Test User", email: "TEST@example.com", password: "Password123!", confirmPassword: "Password123!" }));
+    const response = await register(
+      request("http://localhost/api/auth/register", {
+        name: "Test User",
+        email: "TEST@example.com",
+        password: "Password123!",
+        confirmPassword: "Password123!",
+      }),
+    );
     expect(response.status).toBe(409);
     expect(mocks.findUnique).toHaveBeenCalledWith({ where: { email: "test@example.com" } });
   });
 
   it("rejects an incorrect login password", async () => {
-    mocks.findUnique.mockResolvedValue({ id: "u1", email: "test@example.com", passwordHash: "hash", isActive: true, role: "USER" });
+    mocks.findUnique.mockResolvedValue({
+      id: "u1",
+      email: "test@example.com",
+      passwordHash: "hash",
+      isActive: true,
+      role: "USER",
+    });
     mocks.compare.mockResolvedValue(false);
-    const response = await login(request("http://localhost/api/auth/login", { email: "test@example.com", password: "Password123!" }));
+    const response = await login(
+      request("http://localhost/api/auth/login", { email: "test@example.com", password: "Password123!" }),
+    );
     expect(response.status).toBe(401);
     expect(mocks.createSession).not.toHaveBeenCalled();
   });
 
   it("creates a session for a valid active user", async () => {
-    mocks.findUnique.mockResolvedValue({ id: "u1", email: "test@example.com", passwordHash: "hash", isActive: true, role: "USER" });
+    mocks.findUnique.mockResolvedValue({
+      id: "u1",
+      email: "test@example.com",
+      passwordHash: "hash",
+      isActive: true,
+      role: "USER",
+    });
     mocks.compare.mockResolvedValue(true);
-    const response = await login(request("http://localhost/api/auth/login", { email: "test@example.com", password: "Password123!", remember: true }));
+    const response = await login(
+      request("http://localhost/api/auth/login", {
+        email: "test@example.com",
+        password: "Password123!",
+        remember: true,
+      }),
+    );
     expect(response.status).toBe(200);
     expect(mocks.createSession).toHaveBeenCalledWith({ userId: "u1", email: "test@example.com" }, true);
   });

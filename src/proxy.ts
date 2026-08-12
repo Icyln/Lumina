@@ -3,7 +3,22 @@ import type { NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/config/auth";
 
 const protectedPaths = [
-  "/today", "/bible", "/plans", "/journal", "/memory", "/journey", "/progress", "/library", "/discover", "/community", "/notifications", "/profile", "/settings", "/more", "/search", "/admin",
+  "/today",
+  "/bible",
+  "/plans",
+  "/journal",
+  "/memory",
+  "/journey",
+  "/progress",
+  "/library",
+  "/discover",
+  "/community",
+  "/notifications",
+  "/profile",
+  "/settings",
+  "/more",
+  "/search",
+  "/admin",
 ];
 
 export function proxy(request: NextRequest) {

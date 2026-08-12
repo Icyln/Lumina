@@ -5,12 +5,34 @@ import { getActivePlan } from "@/lib/plans";
 export async function getDashboardData(userId: string) {
   const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 });
   const monthStart = startOfMonth(new Date());
-  const [activePlan, sessions, progress, recentNote, memoryDue, displayed, notices, highlights, bookmarks, notesThisMonth, goals, weeklyHighlights, weeklyNotes, weeklyFigures] = await Promise.all([
+  const [
+    activePlan,
+    sessions,
+    progress,
+    recentNote,
+    memoryDue,
+    displayed,
+    notices,
+    highlights,
+    bookmarks,
+    notesThisMonth,
+    goals,
+    weeklyHighlights,
+    weeklyNotes,
+    weeklyFigures,
+  ] = await Promise.all([
     getActivePlan(userId),
-    prisma.readingSession.findMany({ where: { userId, startedAt: { gte: weekStart } }, orderBy: { startedAt: "desc" } }),
+    prisma.readingSession.findMany({
+      where: { userId, startedAt: { gte: weekStart } },
+      orderBy: { startedAt: "desc" },
+    }),
     prisma.readingProgress.findMany({ where: { userId }, orderBy: { completedAt: "desc" } }),
     prisma.journalEntry.findFirst({ where: { userId }, orderBy: { updatedAt: "desc" } }),
-    prisma.memoryVerse.findMany({ where: { userId, nextReviewAt: { lte: new Date() } }, orderBy: { nextReviewAt: "asc" }, take: 3 }),
+    prisma.memoryVerse.findMany({
+      where: { userId, nextReviewAt: { lte: new Date() } },
+      orderBy: { nextReviewAt: "asc" },
+      take: 3,
+    }),
     prisma.userUnlockedFigure.findFirst({ where: { userId, isDisplayed: true }, include: { figure: true } }),
     prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 4 }),
     prisma.highlight.count({ where: { userId } }),

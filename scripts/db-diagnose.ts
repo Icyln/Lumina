@@ -37,7 +37,9 @@ try {
     prisma.user.count({ where: { email: { endsWith: "@lumina.test" } } }),
     prisma.christianResource.count({ where: { status: "PUBLISHED" } }),
     prisma.communityPost.count({ where: { status: "VISIBLE", visibility: "PUBLIC", author: { isActive: true } } }),
-    prisma.communityPost.count({ where: { status: "VISIBLE", visibility: "PUBLIC", author: { role: "ADMIN", isActive: true } } }),
+    prisma.communityPost.count({
+      where: { status: "VISIBLE", visibility: "PUBLIC", author: { role: "ADMIN", isActive: true } },
+    }),
     prisma.christianResource.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.communityPost.groupBy({ by: ["visibility"], where: { status: "VISIBLE" }, _count: { _all: true } }),
   ]);
@@ -51,19 +53,33 @@ try {
   console.log(`Visible public Community posts: ${visiblePublicPosts}`);
   console.log(`Visible public Admin Community posts: ${officialVisiblePublicPosts}`);
   console.log("Resource statuses:", Object.fromEntries(resourceStatuses.map((row) => [row.status, row._count._all])));
-  console.log("Visible post visibilities:", Object.fromEntries(postVisibilities.map((row) => [row.visibility, row._count._all])));
+  console.log(
+    "Visible post visibilities:",
+    Object.fromEntries(postVisibilities.map((row) => [row.visibility, row._count._all])),
+  );
 
   if (lookupEmail) {
     const user = await prisma.user.findUnique({
       where: { email: lookupEmail },
-      select: { id: true, email: true, name: true, role: true, isActive: true, isDemo: true, createdAt: true, updatedAt: true },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        isActive: true,
+        isDemo: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
     console.log("\nAccount lookup");
     console.log("--------------");
     if (!user) {
       console.log(`${lookupEmail}: NOT FOUND in this database.`);
-      console.log("If this used to be your Lumina account, the app is now pointed at a different/reset database or that row was deleted.");
+      console.log(
+        "If this used to be your Lumina account, the app is now pointed at a different/reset database or that row was deleted.",
+      );
     } else {
       console.log(`${user.email}: FOUND`);
       console.log(`Name: ${user.name}`);

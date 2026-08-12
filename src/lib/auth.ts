@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { readSession } from "@/lib/session";
 
-
 export async function currentActor() {
   const session = await readSession();
 
@@ -48,17 +47,11 @@ export async function currentActor() {
   });
 }
 
-
-
 export async function currentUser() {
   const user = await currentActor();
 
-  return user?.isActive && user.role === "USER"
-    ? user
-    : null;
+  return user?.isActive && user.role === "USER" ? user : null;
 }
-
-
 
 export async function requireUser() {
   const actor = await currentActor();
@@ -73,8 +66,6 @@ export async function requireUser() {
 
   return actor;
 }
-
-
 
 export async function apiUser() {
   const session = await readSession();
@@ -108,8 +99,6 @@ export async function apiUser() {
   });
 }
 
-
-
 export async function requireAdmin() {
   const actor = await currentActor();
 
@@ -123,8 +112,6 @@ export async function requireAdmin() {
 
   return actor;
 }
-
-
 
 export async function apiAdmin() {
   const session = await readSession();

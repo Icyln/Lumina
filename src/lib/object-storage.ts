@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
-import { extensionForContentType, uploadKind } from "@/lib/upload-policy";
+import { uploadKind } from "@/lib/upload-policy";
 
 function storageConfig() {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
@@ -9,7 +9,7 @@ function storageConfig() {
 
   if (!cloudName || !apiKey || !apiSecret) {
     throw new Error(
-      "Cloudinary is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET."
+      "Cloudinary is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.",
     );
   }
 
@@ -26,40 +26,26 @@ function storageConfig() {
   };
 }
 
-
 function resourceTypeFor(contentType: string) {
-  return uploadKind(contentType) === "VIDEO"
-    ? "video"
-    : "image";
+  return uploadKind(contentType) === "VIDEO" ? "video" : "image";
 }
 
-
-function cloudinarySignature(
-  params: Record<string, string | number>,
-  apiSecret: string
-) {
+function cloudinarySignature(params: Record<string, string | number>, apiSecret: string) {
   const canonical = Object.entries(params)
     .filter(([, value]) => value !== "" && value !== undefined)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, value]) => `${key}=${value}`)
     .join("&");
 
-  return createHash("sha1")
-    .update(`${canonical}${apiSecret}`)
-    .digest("hex");
+  return createHash("sha1").update(`${canonical}${apiSecret}`).digest("hex");
 }
 
-
-export async function createObjectUploadAuthorization(
-  objectKey: string,
-  contentType: string
-) {
+export async function createObjectUploadAuthorization(objectKey: string, contentType: string) {
   const config = storageConfig();
 
   const timestamp = Math.floor(Date.now() / 1000);
 
   const resourceType = resourceTypeFor(contentType);
-
 
   const params = {
     folder: objectKey.split("/").slice(0, -1).join("/"),
@@ -69,16 +55,10 @@ export async function createObjectUploadAuthorization(
     type: "authenticated",
   };
 
-
-  const signature = cloudinarySignature(
-    params,
-    config.apiSecret
-  );
-
+  const signature = cloudinarySignature(params, config.apiSecret);
 
   return {
-    uploadUrl:
-      `https://api.cloudinary.com/v1_1/${config.cloudName}/${resourceType}/upload`,
+    uploadUrl: `https://api.cloudinary.com/v1_1/${config.cloudName}/${resourceType}/upload`,
 
     uploadFields: {
       api_key: config.apiKey,
@@ -92,15 +72,8 @@ export async function createObjectUploadAuthorization(
   };
 }
 
-
-
-export async function createObjectDownloadUrl(
-  objectKey: string,
-  contentType: string
-) {
-
+export async function createObjectDownloadUrl(objectKey: string, contentType: string) {
   storageConfig();
-
 
   return cloudinary.url(objectKey, {
     secure: true,
@@ -116,74 +89,39 @@ export async function createObjectDownloadUrl(
   });
 }
 
-
-
-export async function verifyStoredObject(input: {
-  objectKey: string;
-  contentType: string;
-  byteSize: number;
-}) {
-
+export async function verifyStoredObject(input: { objectKey: string; contentType: string; byteSize: number }) {
   const config = storageConfig();
 
-  const resourceType = resourceTypeFor(
-    input.contentType
-  );
-
+  const resourceType = resourceTypeFor(input.contentType);
 
   const response = await fetch(
     `https://api.cloudinary.com/v1_1/${config.cloudName}/resources/${resourceType}/authenticated/${encodeURIComponent(input.objectKey)}`,
     {
       headers: {
-        Authorization:
-          "Basic " +
-          Buffer.from(
-            `${config.apiKey}:${config.apiSecret}`
-          ).toString("base64"),
+        Authorization: "Basic " + Buffer.from(`${config.apiKey}:${config.apiSecret}`).toString("base64"),
       },
       cache: "no-store",
-    }
+    },
   );
 
-
   if (!response.ok) {
-    throw new Error(
-      "Uploaded media was not found in Cloudinary."
-    );
+    throw new Error("Uploaded media was not found in Cloudinary.");
   }
-
 
   const asset = await response.json();
 
-
-  if (
-    asset.public_id !== input.objectKey ||
-    asset.type !== "authenticated"
-  ) {
-    throw new Error(
-      "Cloudinary metadata validation failed."
-    );
+  if (asset.public_id !== input.objectKey || asset.type !== "authenticated") {
+    throw new Error("Cloudinary metadata validation failed.");
   }
 }
 
-
-
-export async function deleteStoredObject(
-  objectKey: string | null | undefined,
-  contentType: string | null | undefined
-) {
-
+export async function deleteStoredObject(objectKey: string | null | undefined, contentType: string | null | undefined) {
   if (!objectKey || !contentType) return;
 
+  storageConfig();
 
-  const config = storageConfig();
-
-
-  await cloudinary.uploader.destroy(
-    objectKey,
-    {
-      type: "authenticated",
-      resource_type: resourceTypeFor(contentType),
-    }
-  );
+  await cloudinary.uploader.destroy(objectKey, {
+    type: "authenticated",
+    resource_type: resourceTypeFor(contentType),
+  });
 }

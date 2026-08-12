@@ -1,21 +1,34 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
-export function ThemeToggle({ inverted = false }: { inverted?: boolean }) {
-  const [dark, setDark] = useState(true);
+function subscribeToTheme(onStoreChange: () => void) {
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
 
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
+  return () => observer.disconnect();
+}
+
+function getThemeSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerThemeSnapshot() {
+  return true;
+}
+
+export function ThemeToggle({ inverted = false }: { inverted?: boolean }) {
+  const dark = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
 
   function toggle() {
     const next = !dark;
     document.documentElement.classList.toggle("dark", next);
     localStorage.setItem("lumina-theme", next ? "dark" : "light");
-    setDark(next);
   }
 
   return (

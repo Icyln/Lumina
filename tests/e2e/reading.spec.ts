@@ -6,9 +6,7 @@ test("a reader can load Psalm 23 and mark the chapter complete", async ({ browse
 
   try {
     await reader.page.goto("/bible?book=Psalms&chapter=23");
-    await expect(
-      reader.page.getByRole("heading", { name: "Psalms 23" }),
-    ).toBeVisible({ timeout: 20_000 });
+    await expect(reader.page.getByRole("heading", { name: "Psalms 23" })).toBeVisible({ timeout: 20_000 });
 
     const completeButton = reader.page.getByRole("button", {
       name: "Mark chapter complete",
@@ -20,9 +18,7 @@ test("a reader can load Psalm 23 and mark the chapter complete", async ({ browse
 
     const [completeResponse] = await Promise.all([
       reader.page.waitForResponse(
-        (response) =>
-          response.request().method() === "POST" &&
-          response.url().includes("/api/reading/complete"),
+        (response) => response.request().method() === "POST" && response.url().includes("/api/reading/complete"),
       ),
       completeButton.click(),
     ]);
@@ -33,13 +29,9 @@ test("a reader can load Psalm 23 and mark the chapter complete", async ({ browse
       `reading completion failed: ${completeResponse.status()} ${completeBody}`,
     ).toBeTruthy();
 
-    await expect(
-      reader.page.getByRole("button", { name: "Chapter completed" }),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(reader.page.getByRole("button", { name: "Chapter completed" })).toBeVisible({ timeout: 15_000 });
 
-    await expect(
-      reader.page.getByText(/Chapter marked complete|profile has opened/),
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(reader.page.getByText(/Chapter marked complete|profile has opened/)).toBeVisible({ timeout: 15_000 });
   } finally {
     await reader.context.close();
   }

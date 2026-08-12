@@ -33,10 +33,7 @@ export async function createUser(browser: Browser, prefix: string) {
     `createUser(${prefix}) failed: ${response.status()} ${body.message || JSON.stringify(body)}`,
   ).toBe(201);
 
-  expect(
-    body.userId,
-    `createUser(${prefix}) registration succeeded but returned no userId`,
-  ).toBeTruthy();
+  expect(body.userId, `createUser(${prefix}) registration succeeded but returned no userId`).toBeTruthy();
 
   // page.request shares this BrowserContext's cookies, so the registration
   // session is already available to both API calls and page navigations.
@@ -54,8 +51,5 @@ export async function acceptGuidelines(page: Page) {
   const response = await page.request.post("/api/community/guidelines");
   const body = await response.text();
 
-  expect(
-    response.ok(),
-    `acceptGuidelines failed: ${response.status()} ${body}`,
-  ).toBeTruthy();
+  expect(response.ok(), `acceptGuidelines failed: ${response.status()} ${body}`).toBeTruthy();
 }
