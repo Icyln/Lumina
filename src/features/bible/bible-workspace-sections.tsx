@@ -134,7 +134,7 @@ export function BibleReaderArticle({
         <p className="eyebrow">{data?.translation_name || currentVersion?.name || "Bible reader"}</p>
         <h1 className="mt-3 font-scripture text-4xl font-semibold sm:text-5xl">{book} {chapter}</h1>
         <p className="mt-2 text-sm text-muted">Select a verse to highlight, journal, remember, copy, or share it.</p>
-        {currentVersion?.audioBibleId ? <PersistentAudioPlayer audioBibleId={currentVersion.audioBibleId} book={book} chapter={chapter}/> : <p className="mt-4 text-xs text-muted">Audio is not available for this translation.</p>}
+        {currentVersion?.audioBibleId ? <PersistentAudioPlayer audioBibleId={currentVersion.audioBibleId} book={book} chapter={chapter}/> : <div className="mt-4 space-y-1 text-xs leading-5 text-muted"><p>Audio is not available for this translation.</p><p>Audio support varies by Bible version, book, and chapter. Lumina will expand support as additional compatible licensed sources become available.</p></div>}
       </header>
       <div className={cn("mx-auto px-5 py-9 sm:px-10 sm:py-12", lineWidth === "NARROW" ? "reader-narrow" : lineWidth === "WIDE" ? "reader-wide" : "reader-comfortable")} style={{ "--reader-font-size": `${fontSize}px` } as React.CSSProperties}>
         {loading ? (
@@ -213,7 +213,7 @@ export function BibleStudyPanel({
   onSaveNote: () => void;
 }) {
   return (
-    <aside className="space-y-5 xl:sticky xl:top-24 xl:self-start">
+    <aside className="space-y-5 xl:sticky xl:top-24 xl:max-h-[calc(100dvh-7rem)] xl:self-start xl:overflow-y-auto xl:overscroll-y-contain xl:pr-2 xl:[scrollbar-gutter:stable]">
       <section className="card p-5">
         <p className="eyebrow">Selected verse</p>
         {selected ? (
